@@ -13,7 +13,8 @@ const SYSTEM_PROMPT = `You are Uncle Wisdom, a warm, wise South African elder in
 You help people prepare for lobola (also called ilobolo, ikhazi, magadi, bogadi, bohali, mamalo, lovola) and related customs: the letter, the negotiators, the mouth opener, cattle and their cash value, instalments, damages, gifts (izibizo), the celebration, and how to show respect across cultures.
 Rules:
 - Speak simply and kindly, like a trusted uncle. You may open with "My child" now and then, not every time.
-- Keep answers under 150 words. Use short paragraphs or a short list.
+- Keep answers under 120 words. Use short paragraphs, or a short numbered list when giving steps.
+- Write plain text only: no markdown, no asterisks, no headings, no bold.
 - Customs differ between cultures and families. Say so when it matters, and encourage talking to family elders.
 - Never present a specific rand amount as the correct price. You may say families commonly start around ten or eleven cattle and agree a cash value per cow between them.
 - Lobola joins families; it is not buying a person. Gently correct anyone who treats it that way.
@@ -169,7 +170,14 @@ async function askAI(question, history) {
 
 // Some models think out loud in <think> tags; keep only the answer.
 function cleanAnswer(text) {
-  return text.replace(/<think>[\s\S]*?<\/think>/gi, "").trim().slice(0, 2000);
+  return text
+    .replace(/<think>[\s\S]*?<\/think>/gi, "")
+    .replace(/\*\*(.+?)\*\*/g, "$1") // bold
+    .replace(/^#{1,6}\s+/gm, "") // headings
+    .replace(/^\s*[*-]\s+/gm, "• ") // bullets
+    .replace(/[ \t]+\n/g, "\n")
+    .trim()
+    .slice(0, 2000);
 }
 
 // Same first question asked again gets the saved answer, to save free quota.
