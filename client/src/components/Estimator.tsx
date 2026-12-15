@@ -180,7 +180,8 @@ export default function Estimator({ onAskUncle }: { onAskUncle: (q?: string) => 
             </>
           ) : (
             <>
-              {step >= 3 ? "Continue" : "Skip"} <ArrowRight className="w-5 h-5" />
+              {(step === 1 && answers.education === "skip") || (step === 2 && answers.work === "skip") ? "Skip" : "Next"}{" "}
+              <ArrowRight className="w-5 h-5" />
             </>
           )}
         </Button>
