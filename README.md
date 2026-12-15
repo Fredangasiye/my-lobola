@@ -19,12 +19,16 @@ npm run build    # production build into dist/
 
 ## Settings (Vercel environment variables)
 
-| Name | Needed | What it does |
-| --- | --- | --- |
-| `OPENROUTER_API_KEY` | Optional | Turns on AI answers for Uncle Wisdom. Without it, built-in answers are used. |
-| `OPENROUTER_MODEL` | Optional | OpenRouter model id. Default `mistralai/mistral-7b-instruct`. |
-| `SITE_URL` | Optional | Full site address for share previews. Vercel's production address is used if unset. |
+Uncle Wisdom uses the first free AI service that has a key, in this order. One is enough.
 
+| Name | What it does |
+| --- | --- |
+| `GROQ_API_KEY` | Free key from console.groq.com (no card). Recommended. Model: `GROQ_MODEL`, default `llama-3.3-70b-versatile`. |
+| `GEMINI_API_KEY` | Free key from aistudio.google.com. Model: `GEMINI_MODEL`, default `gemini-flash-lite-latest`. |
+| `OPENROUTER_API_KEY` | OpenRouter key; free models allow about 50 questions a day. Model: `OPENROUTER_MODEL`, default `meta-llama/llama-3.3-70b-instruct:free`. |
+| `SITE_URL` | Optional full site address for share previews. |
+
+With no working key, Uncle Wisdom answers from built-in replies. `/api/health` shows which services have a key set (names only).
 Keys stay on the server in `api/`. Never put them in `client/` or commit a `.env` file.
 
 ## Layout
