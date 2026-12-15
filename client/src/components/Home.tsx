@@ -30,12 +30,13 @@ export default function Home({ onAskUncle }: { onAskUncle: (q?: string) => void 
             type="button"
             onClick={tapCow}
             aria-label="Say hello to the cow"
-            className="relative self-start sm:self-end shrink-0 mt-2 focus:outline-none"
+            className="relative self-center sm:self-end shrink-0 mt-1 focus:outline-none"
           >
-            <span className="absolute top-1 left-[82%] whitespace-nowrap rounded-full rounded-bl-none bg-white text-forest-900 text-xs font-bold px-2.5 py-1 shadow">
+            <span className="absolute inset-x-6 top-6 bottom-0 rounded-full bg-ochre-400/30 blur-sm" />
+            <span className="absolute -top-1 left-[88%] z-10 whitespace-nowrap rounded-full rounded-bl-none bg-white text-forest-900 text-sm font-bold px-3 py-1 shadow-md">
               {MOOS[moo]}
             </span>
-            <FunCow className={`w-32 h-32 sm:w-44 sm:h-44 drop-shadow-xl ${wiggle ? "motion-safe:animate-wiggle" : "motion-safe:animate-bob"}`} />
+            <FunCow className={`relative w-44 h-40 sm:w-52 sm:h-48 drop-shadow-xl ${wiggle ? "motion-safe:animate-wiggle" : "motion-safe:animate-bob"}`} />
           </button>
         </div>
         <p className="mt-3 text-white/90 text-[15px] leading-relaxed max-w-md">
