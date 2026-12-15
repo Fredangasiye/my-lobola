@@ -5,7 +5,7 @@ import Home from "./components/Home";
 import Estimator from "./components/Estimator";
 import Uncle from "./components/Uncle";
 import Learn from "./components/Learn";
-import { CowMark } from "./components/ui";
+import { FunCow } from "./components/ui";
 
 export type Page = "home" | "estimate" | "uncle" | "learn";
 const PAGES: Page[] = ["home", "estimate", "uncle", "learn"];
@@ -58,7 +58,7 @@ export default function App() {
       <header className="sticky top-0 z-30 bg-forest-800 text-white shadow-md pt-[env(safe-area-inset-top)]">
         <div className="mx-auto max-w-3xl px-4 h-14 flex items-center justify-between">
           <button onClick={() => go("home")} className="flex items-center gap-2 font-bold text-lg tracking-tight" aria-label="My Lobola home">
-            <CowMark className="w-7 h-7" />
+            <FunCow className="w-9 h-9 -my-1" />
             My Lobola
           </button>
           <nav className="hidden sm:flex gap-1" aria-label="Main">

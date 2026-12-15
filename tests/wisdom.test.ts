@@ -38,3 +38,30 @@ test("handler rejects empty questions and other methods", async () => {
   await handler({ method: "DELETE", headers: {} }, res2);
   assert.equal(res2.code, 405);
 });
+
+test("handler uses the first AI service that works, then caches", async () => {
+  const realFetch = globalThis.fetch;
+  const calls: string[] = [];
+  process.env.GROQ_API_KEY = "test-groq";
+  process.env.GEMINI_API_KEY = "test-gemini";
+  globalThis.fetch = (async (url: string) => {
+    calls.push(String(url));
+    if (String(url).includes("groq")) return new Response("busy", { status: 429 });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "Gemini says hello" }] } }] }), { status: 200 });
+  }) as typeof fetch;
+  try {
+    const res = fakeRes();
+    await handler({ method: "POST", body: { question: "What is a mouth opener for?" }, headers: { "x-forwarded-for": "1.1.1.1" } }, res);
+    assert.equal(res.body.source, "ai");
+    assert.equal(res.body.answer, "Gemini says hello");
+    assert.equal(calls.length, 2);
+    const res2 = fakeRes();
+    await handler({ method: "POST", body: { question: "what is a MOUTH opener for" }, headers: { "x-forwarded-for": "1.1.1.1" } }, res2);
+    assert.equal(res2.body.answer, "Gemini says hello");
+    assert.equal(calls.length, 2, "second ask comes from the cache");
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.GROQ_API_KEY;
+    delete process.env.GEMINI_API_KEY;
+  }
+});

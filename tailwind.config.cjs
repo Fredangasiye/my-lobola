@@ -9,6 +9,16 @@ module.exports = {
         cream: "#fffaf2",
         clay: "#8a4b2a",
       },
+      keyframes: {
+        bob: { "0%, 100%": { transform: "translateY(0) rotate(-2deg)" }, "50%": { transform: "translateY(-6px) rotate(2deg)" } },
+        wiggle: {
+          "0%, 100%": { transform: "rotate(0) scale(1)" },
+          "25%": { transform: "rotate(-10deg) scale(1.08)" },
+          "50%": { transform: "rotate(8deg) scale(1.08)" },
+          "75%": { transform: "rotate(-5deg) scale(1.04)" },
+        },
+      },
+      animation: { bob: "bob 3s ease-in-out infinite", wiggle: "wiggle 0.6s ease-in-out" },
       fontFamily: {
         sans: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
       },

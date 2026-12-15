@@ -1,18 +1,43 @@
 import { ArrowRight, BookOpen, Calculator, MessageCircle, Share2 } from "lucide-react";
 import { go } from "../App";
-import { Button, Card, CowMark } from "./ui";
+import { useState } from "react";
+import { Button, Card, FunCow } from "./ui";
 import { SUGGESTED_QUESTIONS } from "../lib/content";
 import { shareApp } from "../lib/share";
 
+const MOOS = ["Sawubona!", "Molweni!", "Dumelang!", "Avuxeni!", "Moo-lweni!", "Let's get you ready!"];
+
 export default function Home({ onAskUncle }: { onAskUncle: (q?: string) => void }) {
+  const [moo, setMoo] = useState(0);
+  const [wiggle, setWiggle] = useState(false);
+  const tapCow = () => {
+    setMoo((m) => (m + 1) % MOOS.length);
+    setWiggle(true);
+    window.setTimeout(() => setWiggle(false), 600);
+  };
   return (
     <div className="space-y-5">
       <section className="rounded-3xl bg-gradient-to-br from-forest-800 via-forest-700 to-forest-600 text-white p-6 sm:p-8 shadow-lg overflow-hidden relative">
-        <CowMark className="absolute -right-6 -bottom-6 w-36 h-36 opacity-20" />
-        <p className="text-ochre-400 font-semibold text-sm uppercase tracking-wide">Sawubona · Molweni · Dumelang</p>
-        <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold leading-tight">
-          Walk into lobola talks prepared and respectful.
-        </h1>
+        <div className="pointer-events-none absolute -right-10 -top-10 w-48 h-48 rounded-full bg-ochre-400/15" />
+        <div className="relative flex flex-col-reverse sm:flex-row sm:items-end gap-3 sm:gap-6">
+          <div className="min-w-0 flex-1">
+            <p className="text-ochre-400 font-semibold text-sm uppercase tracking-wide">Sawubona · Molweni · Dumelang</p>
+            <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold leading-tight">
+              Walk into lobola talks prepared and respectful.
+            </h1>
+          </div>
+          <button
+            type="button"
+            onClick={tapCow}
+            aria-label="Say hello to the cow"
+            className="relative self-start sm:self-end shrink-0 mt-2 focus:outline-none"
+          >
+            <span className="absolute top-1 left-[82%] whitespace-nowrap rounded-full rounded-bl-none bg-white text-forest-900 text-xs font-bold px-2.5 py-1 shadow">
+              {MOOS[moo]}
+            </span>
+            <FunCow className={`w-32 h-32 sm:w-44 sm:h-44 drop-shadow-xl ${wiggle ? "motion-safe:animate-wiggle" : "motion-safe:animate-bob"}`} />
+          </button>
+        </div>
         <p className="mt-3 text-white/90 text-[15px] leading-relaxed max-w-md">
           Get a fair starting estimate in cattle and rand, learn how the process works, and ask Uncle Wisdom
           the questions you're shy to ask at home.

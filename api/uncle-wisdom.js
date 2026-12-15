@@ -1,12 +1,12 @@
-// Uncle Wisdom: answers lobola questions with an AI model through OpenRouter,
-// and falls back to built-in answers if the AI is unavailable.
-// The OpenRouter key lives only in Vercel environment variables.
+// Uncle Wisdom: answers lobola questions with a free AI model (Groq, Gemini or
+// OpenRouter, whichever key is set), and falls back to built-in answers if no
+// AI is available. Keys live only in Vercel environment variables.
 import { localAnswer } from "./_wisdom.js";
 
-const DEFAULT_MODEL = "mistralai/mistral-7b-instruct";
 const MAX_QUESTION = 600;
-const RATE_LIMIT = 30;            // questions
+const RATE_LIMIT = 20;            // questions
 const RATE_WINDOW_MS = 10 * 60e3; // per 10 minutes per visitor
+const DAILY_LIMIT = 80;           // questions per visitor per day
 const hits = new Map();
 
 const SYSTEM_PROMPT = `You are Uncle Wisdom, a warm, wise South African elder inside the My Lobola app.
@@ -27,11 +27,12 @@ function clientKey(req) {
 
 function limited(key) {
   const now = Date.now();
-  const list = (hits.get(key) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  const list = (hits.get(key) || []).filter((t) => now - t < 24 * 60 * 60e3);
   list.push(now);
   hits.set(key, list);
   if (hits.size > 5000) hits.clear();
-  return list.length > RATE_LIMIT;
+  const recent = list.filter((t) => now - t < RATE_WINDOW_MS).length;
+  return recent > RATE_LIMIT || list.length > DAILY_LIMIT;
 }
 
 function cleanHistory(history) {
@@ -42,41 +43,101 @@ function cleanHistory(history) {
     .map((m) => ({ role: m.role === "uncle" ? "assistant" : "user", content: m.text.slice(0, 1200) }));
 }
 
-async function askAI(question, history) {
-  const key = process.env.OPENROUTER_API_KEY;
-  if (!key) return null;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20000);
-  try {
-    const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      signal: controller.signal,
-      headers: {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer": process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://my-lobola.app",
+// Free AI providers, tried in this order. Each is used only if its key is set
+// in Vercel. All three have free plans; Groq needs no card.
+const PROVIDERS = [
+  {
+    name: "groq",
+    key: () => process.env.GROQ_API_KEY,
+    call: (key, messages, signal) =>
+      openAiStyle("https://api.groq.com/openai/v1/chat/completions", key, process.env.GROQ_MODEL || "llama-3.3-70b-versatile", messages, signal),
+  },
+  {
+    name: "gemini",
+    key: () => process.env.GEMINI_API_KEY,
+    call: (key, messages, signal) => gemini(key, process.env.GEMINI_MODEL || "gemini-flash-lite-latest", messages, signal),
+  },
+  {
+    name: "openrouter",
+    key: () => process.env.OPENROUTER_API_KEY,
+    call: (key, messages, signal) =>
+      openAiStyle("https://openrouter.ai/api/v1/chat/completions", key, process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free", messages, signal, {
+        "HTTP-Referer": siteUrl(),
         "X-Title": "My Lobola",
-      },
-      body: JSON.stringify({
-        model: process.env.OPENROUTER_MODEL || DEFAULT_MODEL,
-        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...history, { role: "user", content: question }],
-        max_tokens: 350,
-        temperature: 0.6,
       }),
-    });
-    if (!r.ok) {
-      console.error("OpenRouter error", r.status);
-      return null;
+  },
+];
+
+function siteUrl() {
+  return process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://my-lobola.vercel.app");
+}
+
+async function openAiStyle(url, key, model, messages, signal, extraHeaders = {}) {
+  const r = await fetch(url, {
+    method: "POST",
+    signal,
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...extraHeaders },
+    body: JSON.stringify({ model, messages, max_tokens: 350, temperature: 0.6 }),
+  });
+  if (!r.ok) throw new Error(`status ${r.status}`);
+  const data = await r.json();
+  return data?.choices?.[0]?.message?.content;
+}
+
+async function gemini(key, model, messages, signal) {
+  const system = messages.find((m) => m.role === "system")?.content || "";
+  const contents = messages
+    .filter((m) => m.role !== "system")
+    .map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method: "POST",
+    signal,
+    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents,
+      generationConfig: { maxOutputTokens: 400, temperature: 0.6 },
+    }),
+  });
+  if (!r.ok) throw new Error(`status ${r.status}`);
+  const data = await r.json();
+  return data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("");
+}
+
+export function configuredProviders() {
+  return PROVIDERS.filter((p) => p.key()).map((p) => p.name);
+}
+
+async function askAI(question, history) {
+  const messages = [{ role: "system", content: SYSTEM_PROMPT }, ...history, { role: "user", content: question }];
+  for (const p of PROVIDERS) {
+    const key = p.key();
+    if (!key) continue;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const text = await p.call(key, messages, controller.signal);
+      if (typeof text === "string" && text.trim()) return { text: cleanAnswer(text), provider: p.name };
+    } catch (e) {
+      // Never log keys or request bodies.
+      console.error(`AI provider ${p.name} failed:`, e?.name === "AbortError" ? "timeout" : e?.message || "error");
+    } finally {
+      clearTimeout(timer);
     }
-    const data = await r.json();
-    const text = data?.choices?.[0]?.message?.content;
-    return typeof text === "string" && text.trim() ? text.trim() : null;
-  } catch (e) {
-    console.error("OpenRouter request failed", e?.name || "error");
-    return null;
-  } finally {
-    clearTimeout(timer);
   }
+  return null;
+}
+
+// Some models think out loud in <think> tags; keep only the answer.
+function cleanAnswer(text) {
+  return text.replace(/<think>[\s\S]*?<\/think>/gi, "").trim().slice(0, 2000);
+}
+
+// Same first question asked again gets the saved answer, to save free quota.
+const cache = new Map();
+const CACHE_MS = 24 * 60 * 60e3;
+function cacheKey(question, history) {
+  return history.length ? null : question.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
 }
 
 export default async function handler(req, res) {
@@ -105,8 +166,18 @@ export default async function handler(req, res) {
     });
   }
 
+  const ck = cacheKey(question, history);
+  const hit = ck && cache.get(ck);
+  if (hit && Date.now() - hit.at < CACHE_MS) return res.status(200).json({ answer: hit.answer, source: "ai" });
+
   const ai = await askAI(question, history);
-  if (ai) return res.status(200).json({ answer: ai, source: "ai" });
+  if (ai) {
+    if (ck) {
+      if (cache.size > 500) cache.clear();
+      cache.set(ck, { answer: ai.text, at: Date.now() });
+    }
+    return res.status(200).json({ answer: ai.text, source: "ai" });
+  }
   return res.status(200).json({ answer: localAnswer(question), source: "guide" });
 }
 
