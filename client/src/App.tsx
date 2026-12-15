@@ -1,87 +1,114 @@
-import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
-import { createContext, useContext, useEffect, useState } from 'react'
-import { QueryClientProvider } from '@tanstack/react-query'
-import { Router, Route, Switch } from 'wouter'
-import { Analytics } from '@vercel/analytics/react'
-import AppLayout from './pages/app-layout'
-import AuthPage from './pages/AuthPage'
-import AuthCallback from './pages/auth-callback'
-import NotFound from './pages/not-found'
-import PricingPage from './pages/pricing'
-import { queryClient } from './lib/queryClient'
-import { ErrorBoundary } from './components/ErrorBoundary'
-import { TranslationProvider } from './lib/translation-context'
+import { useEffect, useState } from "react";
+import { Analytics } from "@vercel/analytics/react";
+import { BookOpen, Calculator, Home as HomeIcon, MessageCircle } from "lucide-react";
+import Home from "./components/Home";
+import Estimator from "./components/Estimator";
+import Uncle from "./components/Uncle";
+import Learn from "./components/Learn";
+import { CowMark } from "./components/ui";
 
-// Create contexts for Supabase
-const SupabaseContext = createContext<SupabaseClient | null>(null)
-const SessionContext = createContext<Session | null>(null)
+export type Page = "home" | "estimate" | "uncle" | "learn";
+const PAGES: Page[] = ["home", "estimate", "uncle", "learn"];
 
-// Context providers
-export const useSupabaseClient = () => {
-  const context = useContext(SupabaseContext)
-  if (!context) {
-    throw new Error('useSupabaseClient must be used within SupabaseProvider')
-  }
-  return context
+function readHash(): Page {
+  const h = window.location.hash.replace(/^#\/?/, "").split("?")[0] as Page;
+  return PAGES.includes(h) ? h : "home";
 }
 
-export const useSession = () => {
-  return useContext(SessionContext)
+export function go(page: Page) {
+  if (readHash() !== page) window.location.hash = page === "home" ? "" : page;
+  window.scrollTo({ top: 0 });
 }
 
-function SupabaseProvider({ children }: { children: React.ReactNode }) {
-  const [supabaseClient] = useState(() => {
-    const supabaseUrl = (import.meta as any).env.VITE_SUPABASE_URL
-    const supabaseAnonKey = (import.meta as any).env.VITE_SUPABASE_ANON_KEY
-    
-    if (!supabaseUrl || !supabaseAnonKey) {
-      throw new Error('Missing Supabase environment variables')
-    }
-    
-    return createClient(supabaseUrl, supabaseAnonKey)
-  })
+const NAV: { page: Page; label: string; Icon: typeof HomeIcon }[] = [
+  { page: "home", label: "Home", Icon: HomeIcon },
+  { page: "estimate", label: "Estimate", Icon: Calculator },
+  { page: "uncle", label: "Ask Uncle", Icon: MessageCircle },
+  { page: "learn", label: "Learn", Icon: BookOpen },
+];
 
-  const [session, setSession] = useState<Session | null>(null)
+const TITLES: Record<Page, string> = {
+  home: "My Lobola: a respectful lobola guide for South Africa",
+  estimate: "Lobola estimate | My Lobola",
+  uncle: "Ask Uncle Wisdom | My Lobola",
+  learn: "How lobola works | My Lobola",
+};
+
+export default function App() {
+  const [page, setPage] = useState<Page>(readHash);
+  const [uncleSeed, setUncleSeed] = useState<string | null>(null);
 
   useEffect(() => {
-    supabaseClient.auth.getSession().then(({ data: { session } }) => {
-      setSession(session)
-    })
+    const onHash = () => setPage(readHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
 
-    const {
-      data: { subscription },
-    } = supabaseClient.auth.onAuthStateChange((_event, session) => {
-      setSession(session)
-    })
+  useEffect(() => {
+    document.title = TITLES[page];
+  }, [page]);
 
-    return () => subscription.unsubscribe()
-  }, [supabaseClient])
+  const askUncle = (question?: string) => {
+    setUncleSeed(question ?? null);
+    go("uncle");
+  };
 
   return (
-    <SupabaseContext.Provider value={supabaseClient}>
-      <SessionContext.Provider value={session}>
-        {children}
-      </SessionContext.Provider>
-    </SupabaseContext.Provider>
-  )
-}
+    <div className="min-h-dvh bg-cream text-stone-800 flex flex-col">
+      <header className="sticky top-0 z-30 bg-forest-800 text-white shadow-md pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto max-w-3xl px-4 h-14 flex items-center justify-between">
+          <button onClick={() => go("home")} className="flex items-center gap-2 font-bold text-lg tracking-tight" aria-label="My Lobola home">
+            <CowMark className="w-7 h-7" />
+            My Lobola
+          </button>
+          <nav className="hidden sm:flex gap-1" aria-label="Main">
+            {NAV.map(({ page: p, label }) => (
+              <button
+                key={p}
+                onClick={() => go(p)}
+                className={`px-3 py-1.5 rounded-full text-sm font-medium transition ${
+                  page === p ? "bg-white text-forest-800" : "text-white/85 hover:bg-white/10"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </header>
 
-function App() {
-  return (
-    <ErrorBoundary>
-      <TranslationProvider>
-        <QueryClientProvider client={queryClient}>
-          <Router>
-            <Switch>
-              <Route path="/" component={AppLayout} />
-              <Route component={NotFound} />
-            </Switch>
-          </Router>
-          <Analytics />
-        </QueryClientProvider>
-      </TranslationProvider>
-    </ErrorBoundary>
-  )
-}
+      <main className="flex-1 mx-auto w-full max-w-3xl px-4 pt-5 pb-28 sm:pb-12">
+        {page === "home" && <Home onAskUncle={askUncle} />}
+        {page === "estimate" && <Estimator onAskUncle={askUncle} />}
+        {page === "uncle" && <Uncle seed={uncleSeed} onSeedUsed={() => setUncleSeed(null)} />}
+        {page === "learn" && <Learn onAskUncle={askUncle} />}
+      </main>
 
-export default App
+      <footer className="hidden sm:block text-center text-xs text-stone-500 pb-8 px-4">
+        My Lobola is a guide to start respectful conversations. Every family decides for itself. A vAIb idea.
+      </footer>
+
+      <nav
+        className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 pb-[env(safe-area-inset-bottom)]"
+        aria-label="Main"
+      >
+        <div className="grid grid-cols-4">
+          {NAV.map(({ page: p, label, Icon }) => (
+            <button
+              key={p}
+              onClick={() => go(p)}
+              className={`flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium ${
+                page === p ? "text-forest-700" : "text-stone-500"
+              }`}
+              aria-current={page === p ? "page" : undefined}
+            >
+              <Icon className="w-5 h-5" strokeWidth={page === p ? 2.4 : 1.8} />
+              {label}
+            </button>
+          ))}
+        </div>
+      </nav>
+      <Analytics />
+    </div>
+  );
+}

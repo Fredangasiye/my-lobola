@@ -5,38 +5,35 @@ import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// Share previews (WhatsApp, Facebook) need absolute image links. On Vercel the
+// production hostname is available at build time.
+const siteUrl = process.env.SITE_URL
+  || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
+
 export default defineConfig({
   plugins: [
     react(),
-  ],
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "client", "src"),
-      "@shared": path.resolve(__dirname, "shared"),
-      "@assets": path.resolve(__dirname, "attached_assets"),
-    },
-  },
-  root: path.resolve(__dirname, "client"),
-  build: {
-    outDir: path.resolve(__dirname, "dist/public"),
-    emptyOutDir: true,
-    sourcemap: false,
-    cssCodeSplit: false,
-    minify: 'esbuild',
-    rollupOptions: {
-      output: {
-        sourcemap: false,
-        manualChunks: undefined,
+    {
+      name: "absolute-share-links",
+      transformIndexHtml(html) {
+        if (!siteUrl) return html;
+        return html
+          .replace(/content="\/og-image\.png"/g, `content="${siteUrl}/og-image.png"`)
+          .replace("</head>", `  <meta property="og:url" content="${siteUrl}/" />\n    <link rel="canonical" href="${siteUrl}/" />\n  </head>`);
       },
     },
+  ],
+  root: path.resolve(__dirname, "client"),
+  publicDir: path.resolve(__dirname, "client", "public"),
+  resolve: {
+    alias: { "@": path.resolve(__dirname, "client", "src") },
+  },
+  build: {
+    outDir: path.resolve(__dirname, "dist"),
+    emptyOutDir: true,
+    sourcemap: false,
   },
   server: {
-    fs: {
-      strict: true,
-      deny: ["**/.*"],
-    },
-  },
-  define: {
-    'process.env.NODE_ENV': '"production"',
+    proxy: { "/api": "http://localhost:3000" },
   },
 });

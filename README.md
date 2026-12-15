@@ -1,38 +1,34 @@
-# My Lobola App
+# My Lobola
 
-A comprehensive lobola (bride price) calculator and cultural guide for African marriage traditions.
+A free, mobile-first guide for South African lobola talks.
 
-## Features
+- **Estimate**: answer six quick questions and get a respectful starting range in cattle and rand, with the cow value set by you.
+- **Ask Uncle Wisdom**: an AI elder that answers lobola questions. If the AI is unavailable, built-in answers keep it working.
+- **Learn**: the steps, the names in each culture, tips for the day and the other costs to plan for.
 
-- **Lobola Calculator**: Calculate appropriate bride price based on cultural traditions
-- **Uncle Wisdom AI**: Get cultural guidance using OpenRouter + Mistral LLM
-- **Cultural Awareness**: Support for multiple African cultures (Zulu, Xhosa, Sotho, etc.)
-- **Modern UI**: Beautiful interface with vAIb branding
+The estimate is a guide for preparation, not a rule. Every family decides for itself.
 
-## Tech Stack
+## Run it
 
-- **Frontend**: React + Vite + TypeScript
-- **Backend**: Node.js + Express
-- **AI**: OpenRouter + Mistral-7B-Instruct
-- **Deployment**: Vercel
-- **Styling**: Tailwind CSS
+```bash
+npm install
+npm run dev      # front end on http://localhost:5173
+npm test         # estimate and Uncle Wisdom tests
+npm run build    # production build into dist/
+```
 
-## API Endpoints
+## Settings (Vercel environment variables)
 
-- `GET /api/health` - Health check
-- `POST /api/uncle-wisdom-openrouter` - AI-powered cultural wisdom
-- `POST /api/calculate` - Lobola calculation
+| Name | Needed | What it does |
+| --- | --- | --- |
+| `OPENROUTER_API_KEY` | Optional | Turns on AI answers for Uncle Wisdom. Without it, built-in answers are used. |
+| `OPENROUTER_MODEL` | Optional | OpenRouter model id. Default `mistralai/mistral-7b-instruct`. |
+| `SITE_URL` | Optional | Full site address for share previews. Vercel's production address is used if unset. |
 
-## Environment Variables
+Keys stay on the server in `api/`. Never put them in `client/` or commit a `.env` file.
 
-- `OPENROUTER_API_KEY` - OpenRouter API key for LLM integration
-- `SUPABASE_URL` - Supabase database URL
-- `PAYSTACK_SECRET_KEY` - Paystack payment integration
+## Layout
 
-## Deployment
-
-The app is deployed at: https://my-lobola-git-main-freds-projects-7c342310.vercel.app
-
-## vAIb Innovation
-
-This is a vAIb innovation - bringing AI-powered cultural wisdom to African marriage traditions.
+- `client/` React + Tailwind front end (Vite)
+- `api/` Vercel functions: `uncle-wisdom.js`, `health.js`
+- `tests/` Node tests

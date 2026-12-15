@@ -1,0 +1,79 @@
+import { ArrowRight, BookOpen, Calculator, MessageCircle, Share2 } from "lucide-react";
+import { go } from "../App";
+import { Button, Card, CowMark } from "./ui";
+import { SUGGESTED_QUESTIONS } from "../lib/content";
+import { shareApp } from "../lib/share";
+
+export default function Home({ onAskUncle }: { onAskUncle: (q?: string) => void }) {
+  return (
+    <div className="space-y-5">
+      <section className="rounded-3xl bg-gradient-to-br from-forest-800 via-forest-700 to-forest-600 text-white p-6 sm:p-8 shadow-lg overflow-hidden relative">
+        <CowMark className="absolute -right-6 -bottom-6 w-36 h-36 opacity-20" />
+        <p className="text-ochre-400 font-semibold text-sm uppercase tracking-wide">Sawubona · Molweni · Dumelang</p>
+        <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold leading-tight">
+          Walk into lobola talks prepared and respectful.
+        </h1>
+        <p className="mt-3 text-white/90 text-[15px] leading-relaxed max-w-md">
+          Get a fair starting estimate in cattle and rand, learn how the process works, and ask Uncle Wisdom
+          the questions you're shy to ask at home.
+        </p>
+        <div className="mt-5 flex flex-col sm:flex-row gap-3">
+          <Button onClick={() => go("estimate")} className="bg-ochre-400 text-forest-900 hover:bg-ochre-500 active:bg-ochre-600">
+            <Calculator className="w-5 h-5" /> Get my estimate
+          </Button>
+          <Button onClick={() => onAskUncle()} variant="secondary" className="bg-white/10 text-white border-white/30 hover:bg-white/20">
+            <MessageCircle className="w-5 h-5" /> Ask Uncle Wisdom
+          </Button>
+        </div>
+        <p className="mt-4 text-xs text-white/70">Free. No sign-up. Takes about a minute.</p>
+      </section>
+
+      <div className="grid sm:grid-cols-3 gap-3">
+        {[
+          { Icon: Calculator, title: "Estimate", text: "Answer a few questions and see a cattle count and rand range to start from.", page: "estimate" as const },
+          { Icon: MessageCircle, title: "Ask Uncle", text: "A patient, respectful guide for your lobola questions, any time.", page: "uncle" as const },
+          { Icon: BookOpen, title: "Learn", text: "The steps, from the letter to the celebration, and what to budget for.", page: "learn" as const },
+        ].map(({ Icon, title, text, page }) => (
+          <button
+            key={title}
+            onClick={() => go(page)}
+            className="text-left bg-white rounded-2xl border border-stone-200/80 p-4 shadow-sm hover:border-forest-700/40 transition"
+          >
+            <Icon className="w-6 h-6 text-forest-700" />
+            <h2 className="mt-2 font-bold">{title}</h2>
+            <p className="text-sm text-stone-600 mt-1">{text}</p>
+          </button>
+        ))}
+      </div>
+
+      <Card>
+        <h2 className="font-bold text-lg">People often ask Uncle</h2>
+        <div className="mt-3 flex flex-col gap-2">
+          {SUGGESTED_QUESTIONS.slice(0, 4).map((q) => (
+            <button
+              key={q}
+              onClick={() => onAskUncle(q)}
+              className="flex items-center justify-between gap-3 text-left rounded-xl bg-forest-50 px-4 py-3 text-[15px] text-forest-900 hover:bg-forest-100"
+            >
+              {q}
+              <ArrowRight className="w-4 h-4 shrink-0" />
+            </button>
+          ))}
+        </div>
+      </Card>
+
+      <Card className="bg-ochre-50 border-ochre-100">
+        <h2 className="font-bold">A guide, not a rule</h2>
+        <p className="text-sm text-stone-700 mt-1 leading-relaxed">
+          Lobola is about joining two families with respect, not buying a person. Every family sets its own
+          expectations, and your elders know your family best. Use My Lobola to prepare, then let the
+          conversation happen the right way.
+        </p>
+      </Card>
+
+      <Button onClick={() => shareApp()} variant="secondary" className="w-full">
+        <Share2 className="w-5 h-5" /> Share My Lobola with someone
+      </Button>
+    </div>
+  );
+}
