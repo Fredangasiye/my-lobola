@@ -23,7 +23,7 @@ Uncle Wisdom uses the first free AI service that has a key, in this order. One i
 
 | Name | What it does |
 | --- | --- |
-| `GROQ_API_KEY` | Free key from console.groq.com (no card). Recommended. Model: `GROQ_MODEL`, default `llama-3.3-70b-versatile`. |
+| `GROQ_API_KEY` | Free key from console.groq.com (no card). Recommended. Tries `openai/gpt-oss-120b`, then other free Groq models; set `GROQ_MODEL` to force one. |
 | `GEMINI_API_KEY` | Free key from aistudio.google.com. Model: `GEMINI_MODEL`, default `gemini-flash-lite-latest`. |
 | `OPENROUTER_API_KEY` | OpenRouter key; free models allow about 50 questions a day. Model: `OPENROUTER_MODEL`, default `meta-llama/llama-3.3-70b-instruct:free`. |
 | `SITE_URL` | Optional full site address for share previews. |

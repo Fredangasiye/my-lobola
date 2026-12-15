@@ -49,8 +49,7 @@ const PROVIDERS = [
   {
     name: "groq",
     key: () => process.env.GROQ_API_KEY,
-    call: (key, messages, signal) =>
-      openAiStyle("https://api.groq.com/openai/v1/chat/completions", key, process.env.GROQ_MODEL || "llama-3.3-70b-versatile", messages, signal),
+    call: (key, messages, signal) => groq(key, messages, signal),
   },
   {
     name: "gemini",
@@ -72,16 +71,56 @@ function siteUrl() {
   return process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://my-lobola.vercel.app");
 }
 
-async function openAiStyle(url, key, model, messages, signal, extraHeaders = {}) {
+class ProviderError extends Error {
+  constructor(status, detail) {
+    super(`status ${status}${detail ? `: ${detail}` : ""}`);
+    this.status = status;
+  }
+}
+
+async function failure(r) {
+  // Error bodies hold a short reason (never our key); keep a little for the logs.
+  let detail = "";
+  try {
+    const body = await r.json();
+    detail = String(body?.error?.message || body?.error?.code || "").slice(0, 160);
+  } catch {}
+  return new ProviderError(r.status, detail);
+}
+
+async function openAiStyle(url, key, model, messages, signal, extraHeaders = {}, extraBody = {}) {
   const r = await fetch(url, {
     method: "POST",
     signal,
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...extraHeaders },
-    body: JSON.stringify({ model, messages, max_tokens: 350, temperature: 0.6 }),
+    body: JSON.stringify({ model, messages, max_tokens: 350, temperature: 0.6, ...extraBody }),
   });
-  if (!r.ok) throw new Error(`status ${r.status}`);
+  if (!r.ok) throw await failure(r);
   const data = await r.json();
   return data?.choices?.[0]?.message?.content;
+}
+
+// Groq retires models from time to time, so try a short list of its free
+// production models and remember the first one that works.
+const GROQ_MODELS = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "openai/gpt-oss-20b", "llama-3.1-8b-instant"];
+let groqWorking = null;
+async function groq(key, messages, signal) {
+  const list = [...new Set([process.env.GROQ_MODEL, groqWorking, ...GROQ_MODELS].filter(Boolean))];
+  let lastError;
+  for (const model of list) {
+    const extra = model.startsWith("openai/gpt-oss") ? { max_tokens: 900, reasoning_effort: "low", include_reasoning: false } : {};
+    try {
+      const text = await openAiStyle("https://api.groq.com/openai/v1/chat/completions", key, model, messages, signal, {}, extra);
+      groqWorking = model;
+      return text;
+    } catch (e) {
+      lastError = e;
+      // Only move on to the next model if this one is missing or refused; stop on key or quota problems.
+      if (!(e instanceof ProviderError) || ![400, 404].includes(e.status)) throw e;
+      console.error(`Groq model ${model} unavailable:`, e.message);
+    }
+  }
+  throw lastError;
 }
 
 async function gemini(key, model, messages, signal) {

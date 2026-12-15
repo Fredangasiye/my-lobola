@@ -65,3 +65,25 @@ test("handler uses the first AI service that works, then caches", async () => {
     delete process.env.GEMINI_API_KEY;
   }
 });
+
+test("Groq moves to the next model when one is retired", async () => {
+  const realFetch = globalThis.fetch;
+  const models: string[] = [];
+  process.env.GROQ_API_KEY = "test-groq";
+  globalThis.fetch = (async (_url: string, init: any) => {
+    const body = JSON.parse(init.body);
+    models.push(body.model);
+    if (body.model === "openai/gpt-oss-120b")
+      return new Response(JSON.stringify({ error: { message: "model not found" } }), { status: 404 });
+    return new Response(JSON.stringify({ choices: [{ message: { content: "Groq answer" } }] }), { status: 200 });
+  }) as typeof fetch;
+  try {
+    const res = fakeRes();
+    await handler({ method: "POST", body: { question: "Which customs do mixed couples follow?" }, headers: { "x-forwarded-for": "2.2.2.2" } }, res);
+    assert.equal(res.body.answer, "Groq answer");
+    assert.deepEqual(models, ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"]);
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.GROQ_API_KEY;
+  }
+});
