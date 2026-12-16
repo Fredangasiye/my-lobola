@@ -3,7 +3,7 @@ import { Calculator, ExternalLink, MessageCircle } from "lucide-react";
 import { go } from "../App";
 import { Button, Card, Reveal } from "./ui";
 import { BUDGET_EXTRAS, CULTURES, NON_AFRICAN_GUIDANCE, STAGES, TIPS } from "../lib/content";
-import { ALTERNATIVES, FAIR_LOBOLA, LEGAL_NOTE, STATS, STORIES, WORLD, type Source } from "../lib/guide";
+import { ALTERNATIVES, COUPLES, FAIR_LOBOLA, LEGAL_NOTE, STATS, STORIES, WORLD, type Source } from "../lib/guide";
 import { niceDate, usePrices } from "../lib/prices";
 import { rand } from "../lib/calc";
 
@@ -13,6 +13,7 @@ export const LEARN_SECTIONS = [
   { id: "other-ways", label: "Other ways to pay" },
   { id: "numbers", label: "Numbers" },
   { id: "stories", label: "True stories" },
+  { id: "couples", label: "Famous couples" },
   { id: "world", label: "Around the world" },
 ] as const;
 
@@ -242,6 +243,72 @@ export default function Learn({ onAskUncle, section }: { onAskUncle: (q?: string
           ))}
         </div>
       </Card>
+      </Reveal>
+
+
+      <Reveal>
+      <section className="rounded-[28px] bg-forest-950 text-cream p-5 shadow-lift relative overflow-hidden">
+        <div className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-sun-400/20 blur-3xl" aria-hidden="true" />
+        <h2 id="couples" className="font-display font-extrabold text-xl scroll-mt-28 relative">
+          Famous couples, <span className="text-gradient">in their own words</span>
+        </h2>
+        <p className="text-sm text-cream/70 mt-1 relative">
+          Lobola stories that well-known couples chose to share in public. No prices, no ratings, just what they said.
+        </p>
+        <div className="mt-4 -mx-5 px-5 flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1 relative">
+          {COUPLES.map((c) => (
+            <article
+              key={c.names}
+              className="snap-start shrink-0 w-[82%] sm:w-[46%] rounded-[24px] bg-white/[0.06] ring-1 ring-white/10 p-4 flex flex-col"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex -space-x-2" aria-hidden="true">
+                  {c.initials.map((x, i) => (
+                    <span
+                      key={i}
+                      className={`grid place-items-center w-9 h-9 rounded-full font-display font-extrabold text-sm ring-2 ring-forest-950 ${
+                        i === 0 ? "bg-gradient-to-b from-sun-300 to-sun-500 text-forest-950" : "bg-gradient-to-b from-ochre-200 to-ochre-400 text-forest-950"
+                      }`}
+                    >
+                      {x}
+                    </span>
+                  ))}
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-display font-bold leading-tight">{c.names}</h3>
+                  <div className="text-[11px] uppercase tracking-wide text-sun-300/90 font-semibold">{c.when}</div>
+                </div>
+              </div>
+              <p className="text-xs text-cream/60 mt-2">{c.who}</p>
+              <div className="mt-3 font-display font-bold text-[17px] leading-snug">{c.title}</div>
+              {c.quote && (
+                <blockquote className="mt-2 border-l-4 border-sun-400 pl-3 text-[15px] italic text-cream/90 leading-relaxed">
+                  &ldquo;{c.quote}&rdquo;
+                </blockquote>
+              )}
+              <p className="text-sm text-cream/80 mt-2 leading-relaxed">{c.text}</p>
+              <p className="text-sm mt-3 rounded-2xl bg-sun-400/10 ring-1 ring-sun-400/20 p-3">
+                <span className="font-semibold text-sun-300">What we can learn: </span>
+                {c.lesson}
+              </p>
+              <div className="mt-auto pt-3 flex flex-wrap gap-x-3 gap-y-1">
+                {c.sources.map((s) => (
+                  <a
+                    key={s.name}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs text-cream/60 underline"
+                  >
+                    Source: {s.name} <ExternalLink className="w-3 h-3" />
+                  </a>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className="text-xs text-cream/50 mt-3 relative">Swipe for more. Each story links to the news report it comes from.</p>
+      </section>
       </Reveal>
 
       <Reveal>

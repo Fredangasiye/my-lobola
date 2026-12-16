@@ -189,3 +189,103 @@ export const WORLD: World[] = [
     text: "A payment shown at the engagement. Some families quietly give it back to the couple after the wedding.",
   },
 ];
+
+export type Couple = {
+  names: string;
+  initials: [string, string];
+  who: string;
+  when: string;
+  title: string;
+  quote?: string;
+  text: string;
+  lesson: string;
+  sources: Source[];
+};
+
+// Lobola stories that well-known couples shared in public themselves.
+// We never put a price, rating or estimate on anyone here.
+export const COUPLES: Couple[] = [
+  {
+    names: "Anele & Buzza",
+    initials: ["A", "B"],
+    who: "Radio and TV host Anele and lawyer Bonelela \"Buzza\" Mgudlwa",
+    when: "2024 to 2026",
+    title: "Engaged when the cows are in the kraal",
+    quote: "You're not engaged when you have a ring on your hand; you're engaged when the cows are in the kraal.",
+    text: "After Buzza proposed in Dubai in October 2024, his family's elders asked to start lobola talks, and the cattle were delivered at a ceremony welcoming the groom. In May 2025 Anele told her radio listeners they were not married yet. Their Netflix series, Stars and Vows: Anele & Buzza, follows the whole journey.",
+    lesson: "IOL pointed out that once both agree, lobola is paid (even in part) and the families celebrate, the law may already see a couple as married. Know where you stand.",
+    sources: [
+      { name: "TimesLIVE, Nov 2026", url: "https://www.timeslive.co.za/news/2026-11-14-love-lobola-and-a-netflix-deal/" },
+      { name: "IOL, May 2025", url: "https://iol.co.za/lifestyle/love-sex/relationships/2025-05-02-did-anele-mdoda-and-bonelela-buzza-james-get-married/" },
+    ],
+  },
+  {
+    names: "Thabo & Bokang",
+    initials: ["T", "B"],
+    who: "Actors Thabo Rametsi and Bokang Phelane",
+    when: "July 2024",
+    title: "The cows crossed the border",
+    quote: "The cows have crossed the border.",
+    text: "Thabo's family paid lobola at Bokang's home in Lesotho. Bokang shared a video of the day on Instagram, and fellow actors and friends filled the comments with congratulations.",
+    lesson: "Lobola works across borders. The families set the terms, not the map.",
+    sources: [{ name: "The Citizen, Jul 2024", url: "https://www.citizen.co.za/entertainment/celebrity-news/watch-a-promise-fulfilled-inside-actors-thabo-and-bokangs-lobola-ceremony" }],
+  },
+  {
+    names: "Wandile & Bianca",
+    initials: ["W", "B"],
+    who: "Rugby player Wandile Simelane and actress Bianca Coster",
+    when: "August 2024",
+    title: "Promise kept",
+    quote: "Promise kept, Ngiyabonga Myeni Wam.",
+    text: "Wandile paid lobola at Bianca's grandmother's home in Eswatini. Bianca said he first raised the idea earlier that year, and she only knew he was serious by June. Her caption thanks \"my husband\" in siSwati.",
+    lesson: "Talk about it early with your partner, then keep the promise.",
+    sources: [{ name: "The Citizen, Aug 2024", url: "https://www.citizen.co.za/entertainment/celebrity-news/watch-rugby-star-wandile-simelani-and-bianca-costers-lobola-ceremony" }],
+  },
+  {
+    names: "Nomsa & Zandile",
+    initials: ["N", "Z"],
+    who: "Actress Nomsa Buthelezi and her wife Zandile Shezi",
+    when: "2020",
+    title: "Tough talks, common ground",
+    quote: "At first it was difficult, because they were demanding a high price.",
+    text: "Zandile said their lobola talks started hard. Her chief negotiator kept talking until both families reached common ground. Nomsa said they wanted to do everything properly, because traditions \"are made for two people who love one another.\"",
+    lesson: "A calm, skilled chief negotiator matters more than a big first offer.",
+    sources: [{ name: "TimesLIVE, Oct 2020", url: "https://www.timeslive.co.za/tshisa-live/tshisa-live/2020-10-02-nomsa-buthelezi-wife-on-their-tough-lobola-talks/" }],
+  },
+  {
+    names: "Tamaryn & Ze",
+    initials: ["T", "Z"],
+    who: "Former Miss South Africa Tamaryn Green and Ze Nxumalo",
+    when: "2021",
+    title: "Lobola first, then umembeso",
+    quote: "Thank you Lord for a beautiful and blessed day.",
+    text: "Ze paid lobola in June 2021. Months later the couple held their umembeso in Cape Town, the Zulu ceremony where the two families come together with dancing, a slaughter and gifts for the bride's family.",
+    lesson: "Lobola is often one step of several. Budget and plan for the ceremonies that follow.",
+    sources: [{ name: "Sowetan, Oct 2021", url: "https://www.sowetan.co.za/s-mag/2021-10-11-wedding-bells-inside-former-miss-sa-tamaryn-green-beau-ze-nxumalos-swoon-worthy-umembeso-ceremony/" }],
+  },
+  {
+    names: "Mandla N & Melissa",
+    initials: ["M", "M"],
+    who: "Producer Mandla N and Miss Universe South Africa 2025 Melissa Nayimuli",
+    when: "March 2026",
+    title: "So happy, so in love",
+    quote: "We are still feeling so overwhelmed with the love and support we've received from our families.",
+    text: "Mandla N paid lobola a few weeks after he proposed. The couple shared photos and videos of the day together, and thanked both families for the support.",
+    lesson: "It's a family day. The two families showing up for each other is the point.",
+    sources: [
+      { name: "The Citizen, Mar 2026", url: "https://www.citizen.co.za/lifestyle/entertainment/celebrity-news/mandla-n-pays-lobola-for-melissa-nayimuli" },
+      { name: "TimesLIVE, Mar 2026", url: "https://www.timeslive.co.za/tshisa-live/2026-03-03-watch-a-glimpse-into-mandla-n-and-melissa-nayimuli-lobola-ceremony/" },
+    ],
+  },
+  {
+    names: "Khumo & Thabang",
+    initials: ["K", "T"],
+    who: "Makhumo \"Khumo\" Ngobeni and Thabang Mvuyane of Married at First Sight Mzansi",
+    when: "May 2026",
+    title: "From strangers to \"paid in full\"",
+    quote: "Lobola paid in full.",
+    text: "The couple met as strangers on the reality show. They later shared, dressed in traditional attire, that their lobola had been paid in full.",
+    lesson: "Many couples pay over time. Finishing is a milestone worth celebrating.",
+    sources: [{ name: "The Citizen, May 2026", url: "https://www.citizen.co.za/lifestyle/entertainment/tv/lobola-paid-in-full-married-at-first-sight-mzansi-khumo-and-thabang/" }],
+  },
+];

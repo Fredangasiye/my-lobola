@@ -192,6 +192,22 @@ export default function Home({
             </button>
           </div>
         </Reveal>
+        <Reveal>
+          <button
+            onClick={() => onOpenLearn("couples")}
+            className="press lift mt-3 w-full text-left rounded-[24px] bg-forest-950 text-cream p-4 shadow-soft relative overflow-hidden flex items-center gap-3"
+          >
+            <span className="pointer-events-none absolute -right-10 -top-10 w-32 h-32 rounded-full bg-sun-400/25 blur-2xl" aria-hidden="true" />
+            <span className="grid place-items-center w-11 h-11 shrink-0 rounded-2xl bg-gradient-to-b from-sun-300 to-sun-500 text-2xl shadow-glow" aria-hidden="true">
+              💛
+            </span>
+            <span className="min-w-0 relative">
+              <span className="block font-display font-bold text-[16px] leading-snug">Famous couples' lobola stories</span>
+              <span className="block text-xs text-cream/70 mt-0.5 leading-snug">Anele & Buzza, Thabo & Bokang and more, in their own words.</span>
+            </span>
+            <ChevronRight className="w-5 h-5 ml-auto shrink-0 text-sun-300 relative" />
+          </button>
+        </Reveal>
         <div className="mt-3 grid grid-cols-2 gap-3">
           {EXPLORE.map((x, i) => (
             <Reveal key={x.id} delay={i * 70}>
