@@ -1,13 +1,23 @@
-import { ArrowRight, BookOpen, Calculator, MessageCircle, Share2 } from "lucide-react";
+import { ArrowRight, BookOpen, Calculator, MessageCircle, Share2, TrendingUp } from "lucide-react";
 import { go } from "../App";
 import { useState } from "react";
 import { Button, Card, FunCow } from "./ui";
 import { SUGGESTED_QUESTIONS } from "../lib/content";
 import { shareApp } from "../lib/share";
+import { niceDate, usePrices } from "../lib/prices";
+import { rand } from "../lib/calc";
+
+const EXPLORE = [
+  { id: "fair", emoji: "⚖️", title: "Asking too much?", text: "Signs lobola is being inflated, and how to raise it kindly." },
+  { id: "other-ways", emoji: "💍", title: "Other ways to pay", text: "Instalments, the groom paying the wedding, and more." },
+  { id: "stories", emoji: "😂", title: "True stories", text: "Funny and disastrous negotiations that made the news." },
+  { id: "world", emoji: "🌍", title: "Around the world", text: "Bride price, dowry and mahr: who pays whom." },
+];
 
 const MOOS = ["Sawubona!", "Molweni!", "Dumelang!", "Avuxeni!", "Moo-lweni!", "Let's get you ready!"];
 
-export default function Home({ onAskUncle }: { onAskUncle: (q?: string) => void }) {
+export default function Home({ onAskUncle, onOpenLearn }: { onAskUncle: (q?: string) => void; onOpenLearn: (section: string) => void }) {
+  const prices = usePrices();
   const [moo, setMoo] = useState(0);
   const [wiggle, setWiggle] = useState(false);
   const tapCow = () => {
@@ -70,6 +80,38 @@ export default function Home({ onAskUncle }: { onAskUncle: (q?: string) => void 
             <p className="text-sm text-stone-600 mt-1">{text}</p>
           </button>
         ))}
+      </div>
+
+      <button
+        onClick={() => go("estimate")}
+        className="w-full text-left flex items-center gap-4 rounded-2xl bg-ochre-50 border border-ochre-200 p-4 shadow-sm"
+      >
+        <span className="grid place-items-center w-12 h-12 rounded-xl bg-white text-2xl shrink-0" aria-hidden="true">🐄</span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-xs font-semibold uppercase tracking-wide text-ochre-800">Cow price today</span>
+          <span className="block text-2xl font-extrabold text-forest-900">{rand(prices.cowPerHead)}</span>
+          <span className="block text-xs text-stone-500 truncate">
+            Average asking price, {prices.source}, {niceDate(prices.asOf)}
+          </span>
+        </span>
+        <TrendingUp className="w-6 h-6 text-forest-700 shrink-0" />
+      </button>
+
+      <div>
+        <h2 className="font-bold text-lg px-1">Explore</h2>
+        <div className="mt-2 grid grid-cols-2 gap-3">
+          {EXPLORE.map((x) => (
+            <button
+              key={x.id}
+              onClick={() => onOpenLearn(x.id)}
+              className="text-left bg-white rounded-2xl border border-stone-200/80 p-3.5 shadow-sm hover:border-forest-700/40 transition"
+            >
+              <span className="text-2xl" aria-hidden="true">{x.emoji}</span>
+              <h3 className="mt-1 font-bold text-[15px] leading-snug">{x.title}</h3>
+              <p className="text-xs text-stone-600 mt-1 leading-snug">{x.text}</p>
+            </button>
+          ))}
+        </div>
       </div>
 
       <Card>

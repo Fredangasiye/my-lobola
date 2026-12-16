@@ -87,3 +87,9 @@ test("Groq moves to the next model when one is retired", async () => {
     delete process.env.GROQ_API_KEY;
   }
 });
+
+test("built-in answers cover inflated lobola and alternatives", async () => {
+  const { localAnswer } = await import("../api/_wisdom.js");
+  assert.match(localAnswer("Her family is being greedy and asking too much"), /limit|instalments/);
+  assert.match(localAnswer("Can the groom pay for the wedding instead of lobola?"), /wedding/);
+});

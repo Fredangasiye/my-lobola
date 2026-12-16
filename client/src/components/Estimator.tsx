@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Copy, MessageCircle, RotateCcw, Share2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, ExternalLink, Link2, MessageCircle, RotateCcw, Share2, TrendingUp } from "lucide-react";
 import { Button, Card, Choice } from "./ui";
 import { Answers, defaultAnswers, estimate, rand, clampCowValue } from "../lib/calc";
 import {
@@ -13,7 +13,9 @@ import {
   WORK_OPTIONS,
   cultureById,
 } from "../lib/content";
-import { APP_URL, shareText, whatsappLink } from "../lib/share";
+import { shareText, whatsappLink } from "../lib/share";
+import { estimateLink, sharedFromHash } from "../lib/shareLink";
+import { niceDate, usePrices } from "../lib/prices";
 
 const STORE = "mylobola.answers.v2";
 const STEPS = ["Culture", "Education", "Work", "Family", "Traditions", "Cow value"] as const;
@@ -32,17 +34,25 @@ function load(): { answers: Answers; done: boolean } {
 }
 
 export default function Estimator({ onAskUncle }: { onAskUncle: (q?: string) => void }) {
+  const shared = useMemo(sharedFromHash, []);
   const initial = useMemo(load, []);
-  const [answers, setAnswers] = useState<Answers>(initial.answers);
-  const [step, setStep] = useState(initial.done ? STEPS.length : 0);
+  const [answers, setAnswers] = useState<Answers>(shared ?? initial.answers);
+  const [step, setStep] = useState(shared || initial.done ? STEPS.length : 0);
+  const [fromLink, setFromLink] = useState(!!shared);
 
   useEffect(() => {
+    // Tidy the address bar once a shared estimate has been opened.
+    if (shared) history.replaceState(null, "", "#estimate");
+  }, [shared]);
+
+  useEffect(() => {
+    if (fromLink) return; // don't overwrite their own saved answers with someone else's
     try {
       localStorage.setItem(STORE, JSON.stringify({ answers, done: step >= STEPS.length }));
     } catch {
       /* private mode */
     }
-  }, [answers, step]);
+  }, [answers, step, fromLink]);
 
   const set = <K extends keyof Answers>(key: K, value: Answers[K], advance = false) => {
     setAnswers((a) => ({ ...a, [key]: value }));
@@ -54,12 +64,25 @@ export default function Estimator({ onAskUncle }: { onAskUncle: (q?: string) => 
   };
   const back = () => setStep((s) => Math.max(0, s - 1));
   const restart = () => {
+    setFromLink(false);
     setAnswers(defaultAnswers);
     setStep(0);
   };
 
   if (step >= STEPS.length) {
-    return <Results answers={answers} setAnswers={setAnswers} onEdit={() => setStep(0)} onRestart={restart} onAskUncle={onAskUncle} />;
+    return (
+      <Results
+        answers={answers}
+        setAnswers={setAnswers}
+        fromLink={fromLink}
+        onEdit={() => {
+          setFromLink(false);
+          setStep(0);
+        }}
+        onRestart={restart}
+        onAskUncle={onAskUncle}
+      />
+    );
   }
 
   const canContinue = step !== 0 || !!answers.culture;
@@ -191,8 +214,25 @@ export default function Estimator({ onAskUncle }: { onAskUncle: (q?: string) => 
 }
 
 function CowValuePicker({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const prices = usePrices();
+  const market = clampCowValue(prices.cowPerHead);
   return (
     <div className="mt-4">
+      <button
+        onClick={() => onChange(market)}
+        className={`w-full mb-4 flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left ${
+          value === market ? "border-forest-700 bg-forest-50" : "border-ochre-200 bg-ochre-50"
+        }`}
+      >
+        <TrendingUp className="w-5 h-5 text-forest-700 shrink-0" />
+        <span className="flex-1 text-sm">
+          <span className="font-semibold">Market price today: {rand(prices.cowPerHead)} a cow</span>
+          <span className="block text-xs text-stone-500">
+            Average asking price, {prices.source}, {niceDate(prices.asOf)}
+          </span>
+        </span>
+        <span className="text-xs font-semibold text-forest-700">{value === market ? "Using" : "Use"}</span>
+      </button>
       <div className="text-center">
         <div className="text-3xl font-extrabold text-forest-800">{rand(value)}</div>
         <div className="text-xs text-stone-500">per cow</div>
@@ -227,30 +267,44 @@ function CowValuePicker({ value, onChange }: { value: number; onChange: (v: numb
 function Results({
   answers,
   setAnswers,
+  fromLink,
   onEdit,
   onRestart,
   onAskUncle,
 }: {
   answers: Answers;
   setAnswers: (fn: (a: Answers) => Answers) => void;
+  fromLink: boolean;
   onEdit: () => void;
   onRestart: () => void;
   onAskUncle: (q?: string) => void;
 }) {
   const e = estimate(answers);
   const culture = cultureById(answers.culture);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"" | "text" | "link">("");
+  const prices = usePrices();
+  const link = estimateLink(answers);
+  const marketTotal = e.cows * prices.cowPerHead;
 
   const shareMsg =
-    `My Lobola estimate${culture && culture.id !== "mixed" ? ` (${culture.name} family)` : ""}: ` +
-    `${e.lowCows} to ${e.highCows} cattle, about ${rand(e.low)} to ${rand(e.high)} at ${rand(e.cowValue)} a cow. ` +
-    `A starting point for respectful talks. Try it: ${APP_URL}`;
+    `🐄 My Lobola estimate${culture && culture.id !== "mixed" ? ` (${culture.name} family)` : ""}: ` +
+    `${e.cows} cattle (talks between ${e.lowCows} and ${e.highCows}), about ${rand(e.low)} to ${rand(e.high)} at ${rand(e.cowValue)} a cow. ` +
+    `See the full breakdown: ${link}`;
 
+  const flash = (kind: "text" | "link") => {
+    setCopied(kind);
+    setTimeout(() => setCopied(""), 2500);
+  };
   const onShare = async () => {
     const r = await shareText(shareMsg, "My Lobola estimate");
-    if (r === "copied") {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+    if (r === "copied") flash("text");
+  };
+  const onCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      flash("link");
+    } catch {
+      window.prompt("Copy this link", link);
     }
   };
 
@@ -258,8 +312,18 @@ function Results({
 
   return (
     <div className="space-y-4">
+      {fromLink && (
+        <Card className="bg-ochre-50 border-ochre-200 !p-4">
+          <p className="text-[15px]">
+            <strong>Someone shared this estimate with you.</strong> Change the answers to make it your own.
+          </p>
+          <Button onClick={onRestart} className="mt-3 w-full">
+            Work out my own
+          </Button>
+        </Card>
+      )}
       <Card className="text-center bg-gradient-to-b from-white to-forest-50">
-        <p className="text-sm font-semibold text-forest-700 uppercase tracking-wide">Your starting estimate</p>
+        <p className="text-sm font-semibold text-forest-700 uppercase tracking-wide">{fromLink ? "Shared estimate" : "Your starting estimate"}</p>
         <div className="mt-2 text-5xl font-extrabold text-forest-800">
           {e.cows} <span className="text-2xl font-bold">cattle</span>
         </div>
@@ -285,6 +349,8 @@ function Results({
         <CowValuePicker value={answers.cowValue} onChange={(v) => setAnswers((a) => ({ ...a, cowValue: v }))} />
       </Card>
 
+      <MarketCard cows={e.cows} total={marketTotal} />
+
       <div className="grid grid-cols-2 gap-3">
         <a
           href={whatsappLink(shareMsg)}
@@ -295,8 +361,11 @@ function Results({
           <WhatsAppIcon /> WhatsApp
         </a>
         <Button variant="secondary" onClick={onShare}>
-          {copied ? <Copy className="w-5 h-5" /> : <Share2 className="w-5 h-5" />} {copied ? "Copied" : "Share"}
+          {copied === "text" ? <Copy className="w-5 h-5" /> : <Share2 className="w-5 h-5" />} {copied === "text" ? "Copied" : "Share"}
         </Button>
+        <button onClick={onCopyLink} className="col-span-2 inline-flex items-center justify-center gap-2 text-sm font-medium text-forest-800 py-1">
+          <Link2 className="w-4 h-4" /> {copied === "link" ? "Link copied" : "Copy a link to this estimate"}
+        </button>
       </div>
 
       <Card>
@@ -382,6 +451,39 @@ function Results({
         whole point of lobola.
       </p>
     </div>
+  );
+}
+
+function MarketCard({ cows, total }: { cows: number; total: number }) {
+  const prices = usePrices();
+  return (
+    <Card>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="font-bold">Live cattle prices</h2>
+          <p className="text-xs text-stone-500 mt-0.5">
+            Average asking prices on {prices.source}, {niceDate(prices.asOf)}
+            {!prices.live && " (last checked)"}
+          </p>
+        </div>
+        <TrendingUp className="w-6 h-6 text-forest-700 shrink-0" />
+      </div>
+      <p className="mt-3 text-[15px]">
+        Buying {cows} real cattle at today's average of <strong>{rand(prices.cowPerHead)}</strong> a cow would cost about{" "}
+        <strong>{rand(total)}</strong>. Most families agree a lower cash value per cow than the market price.
+      </p>
+      <ul className="mt-3 divide-y divide-stone-100 text-[15px]">
+        {prices.types.map((t) => (
+          <li key={t.type} className="flex justify-between py-1.5">
+            <span>{t.type}</span>
+            <span className="font-semibold">{rand(t.avg)}</span>
+          </li>
+        ))}
+      </ul>
+      <a href={prices.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-xs text-forest-800 underline">
+        See today's prices on Digikraal <ExternalLink className="w-3 h-3" />
+      </a>
+    </Card>
   );
 }
 

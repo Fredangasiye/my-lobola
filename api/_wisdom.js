@@ -8,6 +8,16 @@ const TOPICS = [
       "My child, you are welcome. Come with humility and curiosity. Ask someone who knows the bride's culture to guide you, or to speak for your family. Learn to greet her elders in their language. Understand that lobola joins families; it is not a purchase. Ask your partner which customs her family keeps, and follow their lead.",
   },
   {
+    test: /\b(too much|too high|greed\w*|exploit\w*|inflat\w*|ripp?(ing|ed) off|asking (for )?(so|too) much|unfair|can'?t afford( it)?|debt|loan)\b/i,
+    answer:
+      "My child, I hear you. Lobola should honour her family, not bury you in debt. First agree a limit with your partner; she can speak to her own family. Let your negotiators say plainly and kindly what you can bring, and ask for instalments. Ask what each item honours, so it becomes a conversation, not a bill. Avoid expensive loans. A family that values the union will usually meet you halfway.",
+  },
+  {
+    test: /\b(instead of lobola|alternatives?|other ways?|pay for the wedding|wedding instead|token|symbolic|without (paying )?lobola)\b/i,
+    answer:
+      "There are other ways, my child, if both families agree. You can pay in instalments, agree a smaller lobola because the groom's side pays for the wedding, share the celebration costs, give a token amount while honouring the full count in words, or put part of the value toward the couple's home. Raise it through your negotiators during the talks, never as a surprise afterwards.",
+  },
+  {
     test: /\b(letter|write|invitation|request a date|first step|start|begin|how do (we|i) (start|begin))\b/i,
     answer:
       "It begins with a letter, my child. Your family writes to the bride's family to introduce yourselves, say that your son wishes to marry their daughter, and ask for a date to meet. Keep it short and respectful, and let an elder sign it. Then choose your negotiators and wait for their reply. Do not rush them.",

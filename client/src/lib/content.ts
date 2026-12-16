@@ -115,4 +115,6 @@ export const SUGGESTED_QUESTIONS = [
   "Who should be in my negotiating team?",
   "What gifts do we bring after lobola?",
   "I'm not African. How should I approach lobola?",
+  "Her family is asking too much. What can we do?",
+  "Can the groom pay for the wedding instead of full lobola?",
 ];

@@ -5,7 +5,7 @@ module.exports = {
     extend: {
       colors: {
         forest: { 50: "#f0f7f2", 100: "#dcefe1", 600: "#1f7a43", 700: "#17633a", 800: "#134f2f", 900: "#0f3d25" },
-        ochre: { 50: "#fdf7ec", 100: "#faecd0", 400: "#e6a13a", 500: "#d98a1c", 600: "#b86e12" },
+        ochre: { 50: "#fdf7ec", 100: "#faecd0", 200: "#f3d7a3", 400: "#e6a13a", 500: "#d98a1c", 600: "#b86e12", 800: "#7a4708" },
         cream: "#fffaf2",
         clay: "#8a4b2a",
       },

@@ -16,7 +16,7 @@ function readHash(): Page {
 }
 
 export function go(page: Page) {
-  if (readHash() !== page) window.location.hash = page === "home" ? "" : page;
+  if (readHash() !== page || window.location.hash.includes("?")) window.location.hash = page === "home" ? "" : page;
   window.scrollTo({ top: 0 });
 }
 
@@ -37,6 +37,7 @@ const TITLES: Record<Page, string> = {
 export default function App() {
   const [page, setPage] = useState<Page>(readHash);
   const [uncleSeed, setUncleSeed] = useState<string | null>(null);
+  const [learnSection, setLearnSection] = useState<string | null>(null);
 
   useEffect(() => {
     const onHash = () => setPage(readHash());
@@ -47,6 +48,11 @@ export default function App() {
   useEffect(() => {
     document.title = TITLES[page];
   }, [page]);
+
+  const openLearn = (section: string) => {
+    setLearnSection(section);
+    go("learn");
+  };
 
   const askUncle = (question?: string) => {
     setUncleSeed(question ?? null);
@@ -65,7 +71,7 @@ export default function App() {
             {NAV.map(({ page: p, label }) => (
               <button
                 key={p}
-                onClick={() => go(p)}
+                onClick={() => { setLearnSection(null); go(p); }}
                 className={`px-3 py-1.5 rounded-full text-sm font-medium transition ${
                   page === p ? "bg-white text-forest-800" : "text-white/85 hover:bg-white/10"
                 }`}
@@ -78,10 +84,10 @@ export default function App() {
       </header>
 
       <main className="flex-1 mx-auto w-full max-w-3xl px-4 pt-5 pb-28 sm:pb-12">
-        {page === "home" && <Home onAskUncle={askUncle} />}
+        {page === "home" && <Home onAskUncle={askUncle} onOpenLearn={openLearn} />}
         {page === "estimate" && <Estimator onAskUncle={askUncle} />}
         {page === "uncle" && <Uncle seed={uncleSeed} onSeedUsed={() => setUncleSeed(null)} />}
-        {page === "learn" && <Learn onAskUncle={askUncle} />}
+        {page === "learn" && <Learn onAskUncle={askUncle} section={learnSection} />}
       </main>
 
       <footer className="hidden sm:block text-center text-xs text-stone-500 pb-8 px-4">
@@ -96,7 +102,7 @@ export default function App() {
           {NAV.map(({ page: p, label, Icon }) => (
             <button
               key={p}
-              onClick={() => go(p)}
+              onClick={() => { setLearnSection(null); go(p); }}
               className={`flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium ${
                 page === p ? "text-forest-700" : "text-stone-500"
               }`}

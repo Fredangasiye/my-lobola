@@ -1,9 +1,40 @@
-import { Calculator, MessageCircle } from "lucide-react";
+import { useEffect } from "react";
+import { Calculator, ExternalLink, MessageCircle } from "lucide-react";
 import { go } from "../App";
 import { Button, Card } from "./ui";
 import { BUDGET_EXTRAS, CULTURES, NON_AFRICAN_GUIDANCE, STAGES, TIPS } from "../lib/content";
+import { ALTERNATIVES, FAIR_LOBOLA, LEGAL_NOTE, STATS, STORIES, WORLD, type Source } from "../lib/guide";
+import { niceDate, usePrices } from "../lib/prices";
+import { rand } from "../lib/calc";
 
-export default function Learn({ onAskUncle }: { onAskUncle: (q?: string) => void }) {
+export const LEARN_SECTIONS = [
+  { id: "steps", label: "The steps" },
+  { id: "fair", label: "Too much?" },
+  { id: "other-ways", label: "Other ways to pay" },
+  { id: "numbers", label: "Numbers" },
+  { id: "stories", label: "True stories" },
+  { id: "world", label: "Around the world" },
+] as const;
+
+export function scrollToSection(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function SourceLink({ source }: { source: Source }) {
+  if (!source.url) return <span className="text-xs text-stone-500">Source: {source.name}</span>;
+  return (
+    <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-stone-500 underline">
+      Source: {source.name} <ExternalLink className="w-3 h-3" />
+    </a>
+  );
+}
+
+export default function Learn({ onAskUncle, section }: { onAskUncle: (q?: string) => void; section?: string | null }) {
+  const prices = usePrices();
+  useEffect(() => {
+    if (section) setTimeout(() => scrollToSection(section), 80);
+  }, [section]);
+
   return (
     <div className="space-y-4">
       <div>
@@ -14,8 +45,20 @@ export default function Learn({ onAskUncle }: { onAskUncle: (q?: string) => void
         </p>
       </div>
 
+      <nav className="sticky top-14 z-20 -mx-4 px-4 py-2 bg-cream/95 backdrop-blur flex gap-2 overflow-x-auto no-scrollbar" aria-label="Sections">
+        {LEARN_SECTIONS.map((s) => (
+          <button
+            key={s.id}
+            onClick={() => scrollToSection(s.id)}
+            className="shrink-0 rounded-full border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium text-stone-700 hover:border-forest-700"
+          >
+            {s.label}
+          </button>
+        ))}
+      </nav>
+
       <Card>
-        <h2 className="font-bold text-lg">The steps</h2>
+        <h2 id="steps" className="font-bold text-lg scroll-mt-28">The steps</h2>
         <ol className="mt-3 space-y-4">
           {STAGES.map((s, i) => (
             <li key={s.title} className="flex gap-3">
@@ -71,6 +114,128 @@ export default function Learn({ onAskUncle }: { onAskUncle: (q?: string) => void
             <li key={t}>{t}</li>
           ))}
         </ul>
+      </Card>
+
+
+      <Card>
+        <h2 id="fair" className="font-bold text-lg scroll-mt-28">When lobola gets too much</h2>
+        <p className="text-[15px] text-stone-700 mt-2 leading-relaxed">{FAIR_LOBOLA.intro}</p>
+        <h3 className="font-semibold mt-4">Signs it may be going beyond custom</h3>
+        <ul className="mt-2 space-y-1.5 list-disc pl-5 text-[15px]">
+          {FAIR_LOBOLA.signs.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+        <h3 className="font-semibold mt-4">What you can do, respectfully</h3>
+        <ul className="mt-2 space-y-1.5 list-disc pl-5 text-[15px]">
+          {FAIR_LOBOLA.responses.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+        <p className="text-sm text-stone-600 mt-4 bg-forest-50 rounded-xl p-3">{FAIR_LOBOLA.balance}</p>
+        <div className="mt-3 flex flex-col gap-1">
+          {FAIR_LOBOLA.sources.map((s) => (
+            <SourceLink key={s.name} source={s} />
+          ))}
+        </div>
+        <Button variant="secondary" className="w-full mt-4" onClick={() => onAskUncle("Her family is asking for more than we can afford. How do we raise it respectfully?")}>
+          <MessageCircle className="w-5 h-5" /> Ask Uncle how to raise it
+        </Button>
+      </Card>
+
+      <Card>
+        <h2 id="other-ways" className="font-bold text-lg scroll-mt-28">Other ways to honour her family</h2>
+        <p className="text-sm text-stone-600 mt-1">Every option here works only if both families agree to it during the talks.</p>
+        <div className="mt-3 grid sm:grid-cols-2 gap-2">
+          {ALTERNATIVES.map((a) => (
+            <div key={a.title} className="rounded-xl bg-forest-50 p-3">
+              <h3 className="font-semibold text-forest-900">{a.title}</h3>
+              <p className="text-sm text-stone-700 mt-1 leading-relaxed">{a.text}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-4 rounded-xl border border-stone-200 p-3">
+          <h3 className="font-semibold text-sm">What the law says</h3>
+          <p className="text-sm text-stone-700 mt-1 leading-relaxed">{LEGAL_NOTE.text}</p>
+          <div className="mt-2">
+            <SourceLink source={LEGAL_NOTE.source} />
+          </div>
+        </div>
+      </Card>
+
+      <Card>
+        <h2 id="numbers" className="font-bold text-lg scroll-mt-28">Lobola in numbers</h2>
+        <div className="mt-3 space-y-3">
+          <div className="rounded-xl bg-ochre-50 p-3">
+            <div className="text-2xl font-extrabold text-forest-800">{rand(prices.cowPerHead)}</div>
+            <div className="text-[15px]">average asking price for a cow in South Africa</div>
+            <div className="mt-1">
+              <SourceLink source={{ name: `${prices.source}, ${niceDate(prices.asOf)}`, url: prices.sourceUrl }} />
+            </div>
+          </div>
+          {STATS.map((s) => (
+            <div key={s.label} className="rounded-xl bg-stone-50 p-3">
+              <div className="text-2xl font-extrabold text-forest-800">{s.figure}</div>
+              <div className="text-[15px]">{s.label}</div>
+              {s.note && <div className="text-xs text-stone-500 mt-1">{s.note}</div>}
+              <div className="mt-1">
+                <SourceLink source={s.source} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Card>
+        <h2 id="stories" className="font-bold text-lg scroll-mt-28">True stories from the gate</h2>
+        <p className="text-sm text-stone-600 mt-1">Real negotiations that made the news. We leave out people's names.</p>
+        <div className="mt-3 space-y-3">
+          {STORIES.map((s) => (
+            <article key={s.title} className="rounded-xl border border-stone-200 p-3">
+              <div className="flex items-center gap-2">
+                <span className="text-lg" aria-hidden="true">{s.kind === "funny" ? "😂" : "😬"}</span>
+                <h3 className="font-semibold">{s.title}</h3>
+                <span
+                  className={`ml-auto shrink-0 text-[11px] font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 ${
+                    s.kind === "funny" ? "bg-ochre-100 text-ochre-800" : "bg-red-50 text-clay"
+                  }`}
+                >
+                  {s.kind === "funny" ? "Funny" : "Disaster"}
+                </span>
+              </div>
+              <p className="text-[15px] text-stone-700 mt-1.5 leading-relaxed">{s.text}</p>
+              <p className="text-sm mt-2">
+                <span className="font-semibold text-forest-800">Lesson: </span>
+                {s.lesson}
+              </p>
+              <div className="mt-1">
+                <SourceLink source={s.source} />
+              </div>
+            </article>
+          ))}
+        </div>
+      </Card>
+
+      <Card>
+        <h2 id="world" className="font-bold text-lg scroll-mt-28">Around the world</h2>
+        <p className="text-sm text-stone-600 mt-1">Bride price, dowry and gifts: who gives to whom, and what it's called.</p>
+        <div className="mt-3 space-y-2">
+          {WORLD.map((w) => (
+            <div key={w.place} className="rounded-xl bg-stone-50 p-3">
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <h3 className="font-semibold">{w.place}</h3>
+                <span className="text-sm text-stone-600">{w.name}</span>
+              </div>
+              <div className="text-xs font-semibold text-forest-700 mt-0.5">{w.flow}</div>
+              <p className="text-sm text-stone-700 mt-1 leading-relaxed">{w.text}</p>
+              {w.source && (
+                <div className="mt-1">
+                  <SourceLink source={w.source} />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
       </Card>
 
       <div className="grid sm:grid-cols-2 gap-3">
