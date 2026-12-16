@@ -6,14 +6,23 @@
 export const SOURCE_NAME = "Digikraal market prices";
 export const SOURCE_URL = "https://www.digikraal.co.za/market-prices";
 
-// Last checked by hand: Digikraal, updated 15 Dec 2026.
+// Last checked: Digikraal, updated 16 Dec 2026.
 export const FALLBACK = {
-  cowPerHead: 14355,
+  cowPerHead: 14463,
   cowRange: [5600, 20000],
   calfPerHead: 4550,
   cowPerKg: 44.16,
   calfPerKg: 41.48,
-  asOf: "2026-12-15",
+  types: [
+    { type: "Cows", avg: 14463, low: 5600, high: 20000 },
+    { type: "Cows with Calves", avg: 18632, low: 10000, high: 34534 },
+    { type: "Pregnant Cows", avg: 16755, low: 5000, high: 22500 },
+    { type: "Heifers", avg: 13017, low: 3950, high: 20500 },
+    { type: "Oxen", avg: 12722, low: 8500, high: 16500 },
+    { type: "Bulls", avg: 31943, low: 7000, high: 85000 },
+    { type: "Calves", avg: 4550, low: 1000, high: 9500 },
+  ],
+  asOf: "2026-12-16",
 };
 
 const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
@@ -25,7 +34,8 @@ export function htmlToText(html) {
     .replace(/<[^>]+>/g, "\n")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
-    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&#x27;|&#39;|&#039;/g, "'")
+    .replace(/&middot;/g, "·")
     .replace(/[ \t\r]+/g, " ")
     .replace(/\n\s*/g, "\n")
     .replace(/\n+/g, "\n")
@@ -37,52 +47,57 @@ function money(s) {
   return Number.isFinite(n) ? n : NaN;
 }
 
-// First "R 12,345.67" style amount after `label` within `text`, limited to `span` chars.
-function amountAfter(text, label, span = 160) {
-  const i = text.search(label);
-  if (i < 0) return NaN;
-  const m = text.slice(i, i + span).match(/R\s?([\d][\d\s,]*(?:\.\d+)?)/);
-  return m ? money(m[1]) : NaN;
-}
-
-function rangeAfter(text, label, span = 260) {
-  const i = text.search(label);
-  if (i < 0) return null;
-  const m = text.slice(i, i + span).match(/R\s?([\d][\d\s,]*(?:\.\d+)?)\s*[-–]\s*R\s?([\d][\d\s,]*(?:\.\d+)?)/);
-  return m ? [money(m[1]), money(m[2])] : null;
-}
-
 export function parseDate(text) {
-  const m = text.match(/(?:Last updated|Updated)[:\s]*(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/i);
+  const m = text.match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})(?:\s+\d{1,2}:\d{2})?\s*\n?\s*Last Updated/i) ||
+    text.match(/Last Updated[:\s]*(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/i);
   if (!m) return null;
   const month = MONTHS[m[2].toLowerCase()];
   if (month === undefined) return null;
-  const d = new Date(Date.UTC(Number(m[3]), month, Number(m[1])));
-  return d.toISOString().slice(0, 10);
+  return new Date(Date.UTC(Number(m[3]), month, Number(m[1]))).toISOString().slice(0, 10);
 }
 
-// Pulls the "per head" and "per kg" averages for cows and calves out of the page text.
-export function parsePrices(text) {
-  const headAt = text.search(/per head/i);
-  const kgAt = text.search(/per kg/i);
-  if (headAt < 0) return null;
-  // Use the part of the page that belongs to each heading.
-  const headPart = kgAt > headAt ? text.slice(headAt, kgAt) : text.slice(headAt);
-  const kgPart = kgAt >= 0 ? (headAt > kgAt ? text.slice(kgAt, headAt) : text.slice(kgAt)) : "";
+// Rows on the page read: type, average, range, unit, listings.
+// e.g. "Cows\nR14,462.79\nR5,600.00 - R20,000.00\nper head\n43 (972 animals)"
+const ROW = /(^|\n)([A-Za-z][A-Za-z0-9 \-]{1,40})\nR\s?([\d,]+(?:\.\d+)?)\nR\s?([\d,]+(?:\.\d+)?)\s*[-–]\s*R\s?([\d,]+(?:\.\d+)?)\n(per head|per kg)\n(\d+)\s*\((\d+) animals\)/g;
 
-  const cowPerHead = amountAfter(headPart, /\bCows\b/);
-  if (!(cowPerHead > 1000 && cowPerHead < 200000)) return null;
-  const range = rangeAfter(headPart, /\bCows\b/);
-  const calfPerHead = amountAfter(headPart, /\bCalves\b/);
-  const cowPerKg = kgPart ? amountAfter(kgPart, /\bCows\b/) : NaN;
-  const calfPerKg = kgPart ? amountAfter(kgPart, /\bCalves\b/) : NaN;
-  const ok = (n, lo, hi) => (n > lo && n < hi ? Math.round(n * 100) / 100 : null);
+export function parseRows(text) {
+  const from = text.search(/Cattle Market Prices/i);
+  if (from < 0) return [];
+  const to = text.slice(from + 10).search(/(Sheep|Goats?) Market Prices/i);
+  const part = text.slice(from, to < 0 ? undefined : from + 10 + to);
+  const rows = [];
+  for (const m of part.matchAll(ROW)) {
+    rows.push({
+      type: m[2].trim(),
+      avg: money(m[3]),
+      low: money(m[4]),
+      high: money(m[5]),
+      unit: m[6] === "per head" ? "head" : "kg",
+      listings: Number(m[7]),
+      animals: Number(m[8]),
+    });
+  }
+  return rows;
+}
+
+const SHOWN = ["Cows", "Cows with Calves", "Pregnant Cows", "Heifers", "Oxen", "Bulls", "Calves"];
+
+// Pulls the cow price (and a few other cattle types) out of the page text.
+export function parsePrices(text) {
+  const rows = parseRows(text);
+  const head = (t) => rows.find((r) => r.type === t && r.unit === "head");
+  const kg = (t) => rows.find((r) => r.type === t && r.unit === "kg");
+  const cow = head("Cows");
+  if (!cow || !(cow.avg > 1000 && cow.avg < 200000)) return null;
+  const round = (n) => (Number.isFinite(n) ? Math.round(n) : null);
   return {
-    cowPerHead: Math.round(cowPerHead),
-    cowRange: range && range[0] < range[1] ? range.map(Math.round) : null,
-    calfPerHead: ok(calfPerHead, 300, 100000) && Math.round(calfPerHead),
-    cowPerKg: ok(cowPerKg, 5, 500),
-    calfPerKg: ok(calfPerKg, 5, 500),
+    cowPerHead: round(cow.avg),
+    cowRange: cow.low < cow.high ? [round(cow.low), round(cow.high)] : null,
+    cowListings: cow.listings,
+    calfPerHead: round(head("Calves")?.avg),
+    cowPerKg: kg("Cows") ? Math.round(kg("Cows").avg * 100) / 100 : null,
+    calfPerKg: kg("Calves") ? Math.round(kg("Calves").avg * 100) / 100 : null,
+    types: SHOWN.map((t) => head(t)).filter(Boolean).map((r) => ({ type: r.type, avg: round(r.avg), low: round(r.low), high: round(r.high) })),
     asOf: parseDate(text),
   };
 }
