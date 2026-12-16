@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Calculator, ExternalLink, MessageCircle } from "lucide-react";
 import { go } from "../App";
-import { Button, Card } from "./ui";
+import { Button, Card, Reveal } from "./ui";
 import { BUDGET_EXTRAS, CULTURES, NON_AFRICAN_GUIDANCE, STAGES, TIPS } from "../lib/content";
 import { ALTERNATIVES, FAIR_LOBOLA, LEGAL_NOTE, STATS, STORIES, WORLD, type Source } from "../lib/guide";
 import { niceDate, usePrices } from "../lib/prices";
@@ -38,31 +38,33 @@ export default function Learn({ onAskUncle, section }: { onAskUncle: (q?: string
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-extrabold">How lobola works</h1>
+        <h1 className="font-display text-[34px] leading-tight font-extrabold">How lobola <span className="text-ochre-500">works</span></h1>
         <p className="text-stone-600 mt-1">
           Lobola joins two families. Customs differ between cultures and between families, so treat this as an
           outline and ask your elders about yours.
         </p>
       </div>
 
-      <nav className="sticky top-14 z-20 -mx-4 px-4 py-2 bg-cream/95 backdrop-blur flex gap-2 overflow-x-auto no-scrollbar" aria-label="Sections">
+      <nav className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 -mx-4 px-4 py-2.5 bg-cream/85 backdrop-blur-xl flex gap-2 overflow-x-auto no-scrollbar" aria-label="Sections">
         {LEARN_SECTIONS.map((s) => (
           <button
             key={s.id}
             onClick={() => scrollToSection(s.id)}
-            className="shrink-0 rounded-full border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium text-stone-700 hover:border-forest-700"
+            className="press shrink-0 rounded-full bg-white ring-1 ring-forest-950/10 shadow-soft px-3.5 py-1.5 text-sm font-semibold text-forest-900 hover:bg-forest-50"
           >
             {s.label}
           </button>
         ))}
       </nav>
 
+      <Reveal>
+
       <Card>
-        <h2 id="steps" className="font-bold text-lg scroll-mt-28">The steps</h2>
+        <h2 id="steps" className="font-display font-extrabold text-xl scroll-mt-28">The steps</h2>
         <ol className="mt-3 space-y-4">
           {STAGES.map((s, i) => (
             <li key={s.title} className="flex gap-3">
-              <span className="shrink-0 w-7 h-7 rounded-full bg-forest-700 text-white text-sm font-bold grid place-items-center">
+              <span className="shrink-0 w-7 h-7 rounded-full bg-gradient-to-b from-sun-300 to-sun-500 text-forest-950 text-sm font-extrabold grid place-items-center shadow-glow">
                 {i + 1}
               </span>
               <div>
@@ -73,9 +75,12 @@ export default function Learn({ onAskUncle, section }: { onAskUncle: (q?: string
           ))}
         </ol>
       </Card>
+      </Reveal>
+
+      <Reveal>
 
       <Card>
-        <h2 className="font-bold text-lg">What it's called</h2>
+        <h2 className="font-display font-extrabold text-xl">What it's called</h2>
         <div className="mt-3 grid grid-cols-2 gap-2">
           {CULTURES.filter((c) => c.id !== "mixed").map((c) => (
             <div key={c.id} className="rounded-xl bg-forest-50 px-3 py-2">
@@ -85,18 +90,24 @@ export default function Learn({ onAskUncle, section }: { onAskUncle: (q?: string
           ))}
         </div>
       </Card>
+      </Reveal>
+
+      <Reveal>
 
       <Card>
-        <h2 className="font-bold text-lg">Tips for the groom's side</h2>
+        <h2 className="font-display font-extrabold text-xl">Tips for the groom's side</h2>
         <ul className="mt-2 space-y-2 list-disc pl-5 text-[15px]">
           {TIPS.map((t) => (
             <li key={t}>{t}</li>
           ))}
         </ul>
       </Card>
+      </Reveal>
+
+      <Reveal>
 
       <Card>
-        <h2 className="font-bold text-lg">Costs beyond the lobola</h2>
+        <h2 className="font-display font-extrabold text-xl">Costs beyond the lobola</h2>
         <ul className="mt-2 space-y-2">
           {BUDGET_EXTRAS.map((b) => (
             <li key={b.item} className="text-[15px]">
@@ -106,19 +117,26 @@ export default function Learn({ onAskUncle, section }: { onAskUncle: (q?: string
           ))}
         </ul>
       </Card>
+      </Reveal>
+
+      <Reveal>
 
       <Card className="bg-ochre-50 border-ochre-100">
-        <h2 className="font-bold text-lg">If you're not from an African culture</h2>
+        <h2 className="font-display font-extrabold text-xl">If you're not from an African culture</h2>
         <ul className="mt-2 space-y-2 list-disc pl-5 text-[15px]">
           {NON_AFRICAN_GUIDANCE.map((t) => (
             <li key={t}>{t}</li>
           ))}
         </ul>
       </Card>
+      </Reveal>
+
+
+      <Reveal>
 
 
       <Card>
-        <h2 id="fair" className="font-bold text-lg scroll-mt-28">When lobola gets too much</h2>
+        <h2 id="fair" className="font-display font-extrabold text-xl scroll-mt-28">When lobola gets too much</h2>
         <p className="text-[15px] text-stone-700 mt-2 leading-relaxed">{FAIR_LOBOLA.intro}</p>
         <h3 className="font-semibold mt-4">Signs it may be going beyond custom</h3>
         <ul className="mt-2 space-y-1.5 list-disc pl-5 text-[15px]">
@@ -142,9 +160,12 @@ export default function Learn({ onAskUncle, section }: { onAskUncle: (q?: string
           <MessageCircle className="w-5 h-5" /> Ask Uncle how to raise it
         </Button>
       </Card>
+      </Reveal>
+
+      <Reveal>
 
       <Card>
-        <h2 id="other-ways" className="font-bold text-lg scroll-mt-28">Other ways to honour her family</h2>
+        <h2 id="other-ways" className="font-display font-extrabold text-xl scroll-mt-28">Other ways to honour her family</h2>
         <p className="text-sm text-stone-600 mt-1">Every option here works only if both families agree to it during the talks.</p>
         <div className="mt-3 grid sm:grid-cols-2 gap-2">
           {ALTERNATIVES.map((a) => (
@@ -162,9 +183,12 @@ export default function Learn({ onAskUncle, section }: { onAskUncle: (q?: string
           </div>
         </div>
       </Card>
+      </Reveal>
+
+      <Reveal>
 
       <Card>
-        <h2 id="numbers" className="font-bold text-lg scroll-mt-28">Lobola in numbers</h2>
+        <h2 id="numbers" className="font-display font-extrabold text-xl scroll-mt-28">Lobola in numbers</h2>
         <div className="mt-3 space-y-3">
           <div className="rounded-xl bg-ochre-50 p-3">
             <div className="text-2xl font-extrabold text-forest-800">{rand(prices.cowPerHead)}</div>
@@ -185,9 +209,12 @@ export default function Learn({ onAskUncle, section }: { onAskUncle: (q?: string
           ))}
         </div>
       </Card>
+      </Reveal>
+
+      <Reveal>
 
       <Card>
-        <h2 id="stories" className="font-bold text-lg scroll-mt-28">True stories from the gate</h2>
+        <h2 id="stories" className="font-display font-extrabold text-xl scroll-mt-28">True stories from the gate</h2>
         <p className="text-sm text-stone-600 mt-1">Real negotiations that made the news. We leave out people's names.</p>
         <div className="mt-3 space-y-3">
           {STORIES.map((s) => (
@@ -215,9 +242,12 @@ export default function Learn({ onAskUncle, section }: { onAskUncle: (q?: string
           ))}
         </div>
       </Card>
+      </Reveal>
+
+      <Reveal>
 
       <Card>
-        <h2 id="world" className="font-bold text-lg scroll-mt-28">Around the world</h2>
+        <h2 id="world" className="font-display font-extrabold text-xl scroll-mt-28">Around the world</h2>
         <p className="text-sm text-stone-600 mt-1">Bride price, dowry and gifts: who gives to whom, and what it's called.</p>
         <div className="mt-3 space-y-2">
           {WORLD.map((w) => (
@@ -237,6 +267,7 @@ export default function Learn({ onAskUncle, section }: { onAskUncle: (q?: string
           ))}
         </div>
       </Card>
+      </Reveal>
 
       <div className="grid sm:grid-cols-2 gap-3">
         <Button onClick={() => go("estimate")}>

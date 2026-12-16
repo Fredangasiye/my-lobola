@@ -86,12 +86,12 @@ export default function Uncle({ seed, onSeedUsed }: { seed: string | null; onSee
     <div className="flex flex-col min-h-[calc(100dvh-14rem)]">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-full bg-ochre-400 grid place-items-center text-2xl" aria-hidden="true">
+          <div className="w-12 h-12 rounded-full bg-gradient-to-b from-sun-300 to-sun-500 grid place-items-center text-2xl shadow-glow" aria-hidden="true">
             👴🏿
           </div>
           <div>
-            <h1 className="font-bold text-lg leading-tight">Uncle Wisdom</h1>
-            <p className="text-xs text-stone-500">An AI guide to lobola customs</p>
+            <h1 className="font-display font-extrabold text-xl leading-tight">Uncle Wisdom</h1>
+            <p className="text-xs text-stone-500 flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />Online · an AI guide to lobola customs</p>
           </div>
         </div>
         {!onlyGreeting && (
@@ -103,12 +103,12 @@ export default function Uncle({ seed, onSeedUsed }: { seed: string | null; onSee
 
       <div className="flex-1 mt-4 space-y-3" aria-live="polite">
         {messages.map((m, i) => (
-          <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+          <div key={i} className={`flex motion-safe:animate-bubble ${m.role === "user" ? "justify-end origin-bottom-right" : "justify-start origin-bottom-left"}`}>
             <div
               className={`max-w-[85%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed whitespace-pre-wrap ${
                 m.role === "user"
-                  ? "bg-forest-700 text-white rounded-br-md"
-                  : "bg-white border border-stone-200 shadow-sm rounded-bl-md"
+                  ? "bg-gradient-to-b from-forest-600 to-forest-800 text-white rounded-[22px] rounded-br-md shadow-soft"
+                  : "bg-white ring-1 ring-forest-950/5 shadow-soft rounded-[22px] rounded-bl-md"
               }`}
             >
               {m.text}
@@ -133,7 +133,7 @@ export default function Uncle({ seed, onSeedUsed }: { seed: string | null; onSee
               <button
                 key={q}
                 onClick={() => ask(q)}
-                className="self-start text-left rounded-full border border-forest-700/30 bg-white px-4 py-2 text-sm text-forest-800 hover:bg-forest-50"
+                className="press self-start text-left rounded-full bg-white ring-1 ring-forest-700/25 shadow-soft px-4 py-2 text-sm font-medium text-forest-900 hover:bg-forest-50"
               >
                 {q}
               </button>
@@ -148,9 +148,9 @@ export default function Uncle({ seed, onSeedUsed }: { seed: string | null; onSee
           e.preventDefault();
           ask(input);
         }}
-        className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] sm:bottom-4 mt-4"
+        className="sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] sm:bottom-4 mt-4"
       >
-        <div className="flex items-end gap-2 bg-white rounded-2xl border border-stone-300 shadow-md p-2">
+        <div className="flex items-end gap-2 glass rounded-[24px] shadow-lift p-2">
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -169,7 +169,7 @@ export default function Uncle({ seed, onSeedUsed }: { seed: string | null; onSee
           <button
             type="submit"
             disabled={busy || !input.trim()}
-            className="shrink-0 w-11 h-11 rounded-xl bg-forest-700 text-white grid place-items-center disabled:opacity-40"
+            className="press shrink-0 w-11 h-11 rounded-2xl bg-gradient-to-b from-sun-300 to-sun-500 text-forest-950 grid place-items-center shadow-glow disabled:opacity-40 disabled:shadow-none"
             aria-label="Send"
           >
             <Send className="w-5 h-5" />

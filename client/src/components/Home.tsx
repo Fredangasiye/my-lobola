@@ -1,147 +1,256 @@
-import { ArrowRight, BookOpen, Calculator, MessageCircle, Share2, TrendingUp } from "lucide-react";
-import { go } from "../App";
-import { useState } from "react";
-import { Button, Card, FunCow } from "./ui";
-import { SUGGESTED_QUESTIONS } from "../lib/content";
-import { shareApp } from "../lib/share";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Calculator, ChevronRight, MessageCircle, Sparkles, TrendingUp } from "lucide-react";
+import { Button, Card, LiveDot, Mascot, Reveal } from "./ui";
+import { CULTURES, SUGGESTED_QUESTIONS } from "../lib/content";
+import { STATS } from "../lib/guide";
 import { niceDate, usePrices } from "../lib/prices";
 import { rand } from "../lib/calc";
 
 const EXPLORE = [
-  { id: "fair", emoji: "⚖️", title: "Asking too much?", text: "Signs lobola is being inflated, and how to raise it kindly." },
-  { id: "other-ways", emoji: "💍", title: "Other ways to pay", text: "Instalments, the groom paying the wedding, and more." },
-  { id: "stories", emoji: "😂", title: "True stories", text: "Funny and disastrous negotiations that made the news." },
-  { id: "world", emoji: "🌍", title: "Around the world", text: "Bride price, dowry and mahr: who pays whom." },
+  { id: "fair", emoji: "⚖️", title: "Asking too much?", text: "Signs lobola is being inflated, and how to raise it kindly.", tint: "from-rose-50 to-white" },
+  { id: "other-ways", emoji: "💍", title: "Other ways to pay", text: "Instalments, the groom paying for the wedding, and more.", tint: "from-sky-50 to-white" },
+  { id: "stories", emoji: "😂", title: "True stories", text: "Funny and disastrous negotiations that made the news.", tint: "from-amber-50 to-white" },
+  { id: "world", emoji: "🌍", title: "Around the world", text: "Bride price, dowry and mahr: who pays whom.", tint: "from-emerald-50 to-white" },
 ];
 
-const MOOS = ["Sawubona!", "Molweni!", "Dumelang!", "Avuxeni!", "Moo-lweni!", "Let's get you ready!"];
+const MOOS = ["Sawubona!", "Molweni!", "Dumelang!", "Avuxeni!", "He's heavy, hey!", "Moo-lweni!", "Let's work it out!"];
 
-export default function Home({ onAskUncle, onOpenLearn }: { onAskUncle: (q?: string) => void; onOpenLearn: (section: string) => void }) {
+function useParallax(strength = 0.25) {
+  const [y, setY] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setY(Math.min(window.scrollY, 600) * strength));
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [strength]);
+  return y;
+}
+
+export default function Home({
+  onAskUncle,
+  onOpenLearn,
+  onStart,
+}: {
+  onAskUncle: (q?: string) => void;
+  onOpenLearn: (section: string) => void;
+  onStart: (culture?: string) => void;
+}) {
   const prices = usePrices();
   const [moo, setMoo] = useState(0);
   const [wiggle, setWiggle] = useState(false);
-  const tapCow = () => {
+  const shift = useParallax(0.22);
+  const bubbleKey = useRef(0);
+
+  const tapMascot = () => {
+    bubbleKey.current += 1;
     setMoo((m) => (m + 1) % MOOS.length);
     setWiggle(true);
-    window.setTimeout(() => setWiggle(false), 600);
+    navigator.vibrate?.(12);
+    window.setTimeout(() => setWiggle(false), 650);
   };
+
+  const stats = STATS.slice(0, 3);
+
   return (
-    <div className="space-y-5">
-      <section className="rounded-3xl bg-gradient-to-br from-forest-800 via-forest-700 to-forest-600 text-white p-6 sm:p-8 shadow-lg overflow-hidden relative">
-        <div className="pointer-events-none absolute -right-10 -top-10 w-48 h-48 rounded-full bg-ochre-400/15" />
-        <div className="relative flex flex-col-reverse sm:flex-row sm:items-end gap-3 sm:gap-6">
-          <div className="min-w-0 flex-1">
-            <p className="text-ochre-400 font-semibold text-sm uppercase tracking-wide">Sawubona · Molweni · Dumelang</p>
-            <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold leading-tight">
-              Walk into lobola talks prepared and respectful.
+    <div className="space-y-6">
+      {/* Hero */}
+      <section className="relative -mx-4 -mt-5 sm:mx-0 sm:mt-0 overflow-hidden rounded-b-[40px] sm:rounded-[40px] bg-forest-950 text-white">
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div className="absolute -top-24 -right-20 w-80 h-80 rounded-full bg-sun-500/25 blur-3xl motion-safe:animate-blob" />
+          <div className="absolute top-40 -left-24 w-72 h-72 rounded-full bg-forest-600/40 blur-3xl motion-safe:animate-blob [animation-delay:-6s]" />
+          <div
+            className="absolute inset-0 opacity-[0.07]"
+            style={{ backgroundImage: "radial-gradient(#fff 1px, transparent 1px)", backgroundSize: "18px 18px" }}
+          />
+        </div>
+
+        <div className="relative px-5 pt-6 pb-10 sm:px-10 sm:pt-10 sm:grid sm:grid-cols-[1.1fr_1fr] sm:items-center sm:gap-6">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 ring-1 ring-white/15 px-3 py-1 text-xs font-semibold text-sun-300">
+              <Sparkles className="w-3.5 h-3.5" /> Free lobola calculator for South Africa
+            </p>
+            <h1 className="mt-4 font-display font-extrabold text-[42px] leading-[0.98] sm:text-6xl">
+              How many <span className="relative whitespace-nowrap text-gradient">cows?
+                <svg viewBox="0 0 120 12" className="absolute left-0 -bottom-2 w-full h-3" aria-hidden="true" preserveAspectRatio="none">
+                  <path d="M2 8 C30 2, 70 2, 118 7" fill="none" stroke="#f6c21a" strokeWidth="4" strokeLinecap="round" />
+                </svg>
+              </span>
+              <br />Let's work it out.
             </h1>
+            <p className="mt-4 text-white/80 text-[15px] leading-relaxed max-w-sm">
+              A fair starting number in cattle and rand, with today's real cow prices. Takes about a minute.
+            </p>
           </div>
+
           <button
             type="button"
-            onClick={tapCow}
-            aria-label="Say hello to the cow"
-            className="relative self-center sm:self-end shrink-0 mt-1 focus:outline-none"
+            onClick={tapMascot}
+            aria-label="Tap the mascot"
+            className="relative mx-auto mt-4 sm:mt-0 block w-[78%] max-w-[300px] focus:outline-none"
+            style={{ transform: `translateY(${shift}px)` }}
           >
-            <span className="absolute inset-x-6 top-6 bottom-0 rounded-full bg-ochre-400/30 blur-sm" />
-            <span className="absolute -top-1 left-[88%] z-10 whitespace-nowrap rounded-full rounded-bl-none bg-white text-forest-900 text-sm font-bold px-3 py-1 shadow-md">
+            <span className="absolute inset-[10%] rounded-full bg-sun-500/30 blur-2xl" aria-hidden="true" />
+            <span
+              key={bubbleKey.current}
+              className="absolute -top-1 -left-2 z-10 whitespace-nowrap rounded-2xl rounded-br-sm bg-white text-forest-950 text-sm font-extrabold px-3 py-1.5 shadow-lift motion-safe:animate-bubble"
+            >
               {MOOS[moo]}
             </span>
-            <FunCow className={`relative w-44 h-40 sm:w-52 sm:h-48 drop-shadow-xl ${wiggle ? "motion-safe:animate-wiggle" : "motion-safe:animate-bob"}`} />
+            <span className={`block ${wiggle ? "motion-safe:animate-wiggle" : "motion-safe:animate-float"}`}>
+              <Mascot eager className="relative w-full h-auto drop-shadow-[0_24px_30px_rgba(0,0,0,.45)]" />
+            </span>
           </button>
         </div>
-        <p className="mt-3 text-white/90 text-[15px] leading-relaxed max-w-md">
-          Get a fair starting estimate in cattle and rand, learn how the process works, and ask Uncle Wisdom
-          the questions you're shy to ask at home.
-        </p>
-        <div className="mt-5 flex flex-col sm:flex-row gap-3">
-          <Button onClick={() => go("estimate")} className="bg-ochre-400 text-forest-900 hover:bg-ochre-500 active:bg-ochre-600">
-            <Calculator className="w-5 h-5" /> Get my estimate
-          </Button>
-          <Button onClick={() => onAskUncle()} variant="secondary" className="bg-white/10 text-white border-white/30 hover:bg-white/20">
-            <MessageCircle className="w-5 h-5" /> Ask Uncle Wisdom
-          </Button>
-        </div>
-        <p className="mt-4 text-xs text-white/70">Free. No sign-up. Takes about a minute.</p>
+        <div className="ndebele h-3 opacity-90" aria-hidden="true" />
       </section>
 
-      <button
-        onClick={() => go("estimate")}
-        className="w-full text-left flex items-center gap-4 rounded-2xl bg-ochre-50 border border-ochre-200 p-4 shadow-sm"
-      >
-        <span className="grid place-items-center w-12 h-12 rounded-xl bg-white text-2xl shrink-0" aria-hidden="true">🐄</span>
-        <span className="flex-1 min-w-0">
-          <span className="block text-xs font-semibold uppercase tracking-wide text-ochre-800">Cow price today</span>
-          <span className="block text-2xl font-extrabold text-forest-900">{rand(prices.cowPerHead)}</span>
-          <span className="block text-xs text-stone-500 truncate">
-            Average asking price, {prices.source}, {niceDate(prices.asOf)}
-          </span>
-        </span>
-        <TrendingUp className="w-6 h-6 text-forest-700 shrink-0" />
-      </button>
+      {/* Calculator: the main feature */}
+      <section className="relative -mt-14 z-10">
+        <div className="rounded-[30px] bg-white shadow-lift ring-1 ring-forest-950/5 p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display font-extrabold text-2xl leading-tight">Lobola calculator</h2>
+              <p className="text-sm text-stone-500 mt-0.5">Start with her family's culture</p>
+            </div>
+            <span className="grid place-items-center w-12 h-12 rounded-2xl bg-sun-400/25 text-forest-900 shrink-0">
+              <Calculator className="w-6 h-6" />
+            </span>
+          </div>
 
-      <div>
-        <h2 className="font-bold text-lg px-1">Explore</h2>
-        <div className="mt-2 grid grid-cols-2 gap-3">
-          {EXPLORE.map((x) => (
-            <button
-              key={x.id}
-              onClick={() => onOpenLearn(x.id)}
-              className="text-left bg-white rounded-2xl border border-stone-200/80 p-3.5 shadow-sm hover:border-forest-700/40 transition"
-            >
-              <span className="text-2xl" aria-hidden="true">{x.emoji}</span>
-              <h3 className="mt-1 font-bold text-[15px] leading-snug">{x.title}</h3>
-              <p className="text-xs text-stone-600 mt-1 leading-snug">{x.text}</p>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid sm:grid-cols-3 gap-3">
-        {[
-          { Icon: Calculator, title: "Estimate", text: "Answer a few questions and see a cattle count and rand range to start from.", page: "estimate" as const },
-          { Icon: MessageCircle, title: "Ask Uncle", text: "A patient, respectful guide for your lobola questions, any time.", page: "uncle" as const },
-          { Icon: BookOpen, title: "Learn", text: "The steps, from the letter to the celebration, and what to budget for.", page: "learn" as const },
-        ].map(({ Icon, title, text, page }) => (
-          <button
-            key={title}
-            onClick={() => go(page)}
-            className="text-left bg-white rounded-2xl border border-stone-200/80 p-4 shadow-sm hover:border-forest-700/40 transition"
-          >
-            <Icon className="w-6 h-6 text-forest-700" />
-            <h2 className="mt-2 font-bold">{title}</h2>
-            <p className="text-sm text-stone-600 mt-1">{text}</p>
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {CULTURES.filter((c) => c.id !== "mixed").map((c, i) => (
+              <button
+                key={c.id}
+                onClick={() => onStart(c.id)}
+                style={{ animationDelay: `${120 + i * 40}ms` }}
+                className="press motion-safe:animate-pop rounded-2xl bg-sand hover:bg-forest-50 ring-1 ring-forest-950/5 hover:ring-forest-600/40 px-2 py-3 text-center"
+              >
+                <span className="block font-bold text-[15px] text-forest-950">{c.name}</span>
+                <span className="block text-[11px] text-stone-500 truncate">{c.term.split(" ")[0]}</span>
+              </button>
+            ))}
+          </div>
+          <button onClick={() => onStart("mixed")} className="press mt-2 w-full rounded-2xl bg-sand hover:bg-forest-50 py-2.5 text-sm font-semibold text-forest-900">
+            Mixed or other culture
           </button>
-        ))}
-      </div>
 
-      <Card>
-        <h2 className="font-bold text-lg">People often ask Uncle</h2>
-        <div className="mt-3 flex flex-col gap-2">
-          {SUGGESTED_QUESTIONS.slice(0, 4).map((q) => (
+          <Button variant="sun" onClick={() => onStart()} className="mt-4 w-full text-base py-4">
+            Calculate my lobola <ArrowRight className="w-5 h-5" />
+          </Button>
+
+          <button
+            onClick={() => onStart()}
+            className="mt-3 w-full flex items-center gap-2 justify-center text-xs text-stone-500"
+          >
+            <LiveDot live={prices.live} />
+            Cow price today <strong className="text-forest-900">{rand(prices.cowPerHead)}</strong>
+            <span className="truncate">· {prices.live ? "live" : "last checked"}, {niceDate(prices.asOf)}</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Numbers strip */}
+      <Reveal>
+        <div className="-mx-4 px-4 flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1">
+          <button
+            onClick={() => onStart()}
+            className="press snap-start shrink-0 w-[70%] max-w-[260px] text-left rounded-[24px] bg-gradient-to-br from-forest-800 to-forest-950 text-white p-4 shadow-soft"
+          >
+            <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-sun-300">
+              <TrendingUp className="w-4 h-4" /> Cow price today
+            </span>
+            <span className="mt-1 block font-display font-extrabold text-3xl">{rand(prices.cowPerHead)}</span>
+            <span className="block text-xs text-white/60 mt-1 truncate">Average asking price, {prices.source}</span>
+          </button>
+          {stats.map((s) => (
             <button
-              key={q}
-              onClick={() => onAskUncle(q)}
-              className="flex items-center justify-between gap-3 text-left rounded-xl bg-forest-50 px-4 py-3 text-[15px] text-forest-900 hover:bg-forest-100"
+              key={s.label}
+              onClick={() => onOpenLearn("numbers")}
+              className="press snap-start shrink-0 w-[70%] max-w-[260px] text-left rounded-[24px] bg-white ring-1 ring-forest-950/5 p-4 shadow-soft"
             >
-              {q}
-              <ArrowRight className="w-4 h-4 shrink-0" />
+              <span className="block font-display font-extrabold text-3xl text-forest-900">{s.figure}</span>
+              <span className="block text-[13px] text-stone-600 mt-1 leading-snug line-clamp-3">{s.label}</span>
             </button>
           ))}
         </div>
-      </Card>
+      </Reveal>
 
-      <Card className="bg-ochre-50 border-ochre-100">
-        <h2 className="font-bold">A guide, not a rule</h2>
-        <p className="text-sm text-stone-700 mt-1 leading-relaxed">
-          Lobola is about joining two families with respect, not buying a person. Every family sets its own
-          expectations, and your elders know your family best. Use My Lobola to prepare, then let the
-          conversation happen the right way.
-        </p>
-      </Card>
+      {/* Explore */}
+      <div>
+        <Reveal>
+          <div className="flex items-end justify-between px-1">
+            <h2 className="font-display font-extrabold text-xl">Explore</h2>
+            <button onClick={() => onOpenLearn("steps")} className="text-sm font-semibold text-forest-700 flex items-center">
+              All topics <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </Reveal>
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          {EXPLORE.map((x, i) => (
+            <Reveal key={x.id} delay={i * 70}>
+              <button
+                onClick={() => onOpenLearn(x.id)}
+                className={`press lift h-full w-full text-left rounded-[24px] bg-gradient-to-b ${x.tint} ring-1 ring-forest-950/5 p-4 shadow-soft`}
+              >
+                <span className="grid place-items-center w-11 h-11 rounded-2xl bg-white shadow-soft text-2xl" aria-hidden="true">
+                  {x.emoji}
+                </span>
+                <h3 className="mt-3 font-display font-bold text-[16px] leading-snug">{x.title}</h3>
+                <p className="text-xs text-stone-600 mt-1 leading-snug">{x.text}</p>
+              </button>
+            </Reveal>
+          ))}
+        </div>
+      </div>
 
-      <Button onClick={() => shareApp()} variant="secondary" className="w-full">
-        <Share2 className="w-5 h-5" /> Share My Lobola with someone
-      </Button>
+      {/* Uncle */}
+      <Reveal>
+        <Card className="overflow-hidden relative">
+          <div className="flex items-center gap-3">
+            <span className="grid place-items-center w-12 h-12 rounded-full bg-gradient-to-b from-sun-300 to-sun-500 text-2xl shadow-glow" aria-hidden="true">
+              👴🏿
+            </span>
+            <div>
+              <h2 className="font-display font-extrabold text-xl leading-tight">Ask Uncle Wisdom</h2>
+              <p className="text-xs text-stone-500">The questions you're shy to ask at home</p>
+            </div>
+          </div>
+          <div className="mt-4 flex flex-col gap-2">
+            {SUGGESTED_QUESTIONS.slice(0, 4).map((q, i) => (
+              <button
+                key={q}
+                onClick={() => onAskUncle(q)}
+                className={`press flex items-center justify-between gap-3 text-left rounded-2xl px-4 py-3 text-[15px] ${
+                  i % 2 === 0 ? "bg-forest-50 text-forest-950 rounded-bl-md" : "bg-sand text-stone-800 rounded-br-md"
+                }`}
+              >
+                {q}
+                <ArrowRight className="w-4 h-4 shrink-0 opacity-60" />
+              </button>
+            ))}
+          </div>
+          <Button onClick={() => onAskUncle()} className="mt-4 w-full">
+            <MessageCircle className="w-5 h-5" /> Ask your own question
+          </Button>
+        </Card>
+      </Reveal>
+
+      <Reveal>
+        <div className="rounded-[28px] bg-gradient-to-br from-ochre-50 to-sand ring-1 ring-ochre-200/60 p-5">
+          <h2 className="font-display font-bold text-lg">A guide, not a rule</h2>
+          <p className="text-sm text-stone-700 mt-1 leading-relaxed">
+            Lobola is about joining two families with respect, not buying a person. Every family sets its own
+            expectations, and your elders know your family best.
+          </p>
+        </div>
+      </Reveal>
     </div>
   );
 }

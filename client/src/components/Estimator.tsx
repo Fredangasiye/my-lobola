@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Copy, ExternalLink, Link2, MessageCircle, RotateCcw, Share2, TrendingUp } from "lucide-react";
-import { Button, Card, Choice } from "./ui";
+import { Button, Card, Choice, LiveDot, Mascot, Reveal, useCountUp } from "./ui";
 import { Answers, defaultAnswers, estimate, rand, clampCowValue } from "../lib/calc";
 import {
   BUDGET_EXTRAS,
@@ -33,11 +33,28 @@ function load(): { answers: Answers; done: boolean } {
   return { answers: defaultAnswers, done: false };
 }
 
-export default function Estimator({ onAskUncle }: { onAskUncle: (q?: string) => void }) {
+export default function Estimator({
+  onAskUncle,
+  startCulture = null,
+  onStartUsed,
+}: {
+  onAskUncle: (q?: string) => void;
+  startCulture?: string | null;
+  onStartUsed?: () => void;
+}) {
   const shared = useMemo(sharedFromHash, []);
   const initial = useMemo(load, []);
-  const [answers, setAnswers] = useState<Answers>(shared ?? initial.answers);
-  const [step, setStep] = useState(shared || initial.done ? STEPS.length : 0);
+  // From the home screen: "" means start fresh, a culture id means skip straight past step 1.
+  const fresh = !shared && startCulture !== null;
+  const [answers, setAnswers] = useState<Answers>(
+    shared ?? (fresh ? { ...initial.answers, culture: startCulture || initial.answers.culture } : initial.answers)
+  );
+  const [step, setStep] = useState(shared ? STEPS.length : fresh ? (startCulture ? 1 : 0) : initial.done ? STEPS.length : 0);
+
+  useEffect(() => {
+    if (startCulture !== null) onStartUsed?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [fromLink, setFromLink] = useState(!!shared);
 
   useEffect(() => {
@@ -91,23 +108,40 @@ export default function Estimator({ onAskUncle }: { onAskUncle: (q?: string) => 
   const canContinue = step !== 0 || !!answers.culture;
 
   return (
-    <div className="space-y-4">
-      <div>
-        <div className="flex items-center justify-between text-sm text-stone-500">
-          <span>
-            Step {step + 1} of {STEPS.length}
+    <div className="space-y-5">
+      <div className="rounded-[26px] bg-forest-950 text-white px-5 pt-4 pb-5 shadow-soft overflow-hidden relative">
+        <div className="pointer-events-none absolute -top-16 -right-10 w-48 h-48 rounded-full bg-sun-500/20 blur-3xl" aria-hidden="true" />
+        <div className="relative flex items-center justify-between text-sm">
+          <span className="font-display font-extrabold text-lg">Lobola calculator</span>
+          <span className="text-white/70 font-semibold">
+            {step + 1}/{STEPS.length} · {STEPS[step]}
           </span>
-          <span>{STEPS[step]}</span>
         </div>
-        <div className="mt-2 h-2 rounded-full bg-stone-200 overflow-hidden" role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={STEPS.length}>
-          <div className="h-full bg-forest-700 transition-all" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+        <div
+          className="relative mt-5 h-3 rounded-full bg-white/10"
+          role="progressbar"
+          aria-valuenow={step + 1}
+          aria-valuemin={1}
+          aria-valuemax={STEPS.length}
+        >
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-sun-300 to-sun-500 transition-[width] duration-500 ease-out"
+            style={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
+          />
+          <span
+            className="absolute -top-[18px] text-2xl transition-[left] duration-500 ease-out"
+            style={{ left: `calc(${((step + 1) / STEPS.length) * 100}% - 16px)` }}
+            aria-hidden="true"
+          >
+            🐄
+          </span>
         </div>
       </div>
 
-      <Card>
+      <Card key={step} className="motion-safe:animate-slide-in">
         {step === 0 && (
           <>
-            <h1 className="text-xl font-bold">What is the bride's family's culture?</h1>
+            <h1 className="font-display text-2xl font-extrabold leading-tight">What is the bride's family's culture?</h1>
             <p className="text-sm text-stone-600 mt-1">Lobola is guided by the customs of the bride's family.</p>
             <div className="mt-4 grid grid-cols-2 gap-2">
               {CULTURES.map((c) => (
@@ -119,7 +153,7 @@ export default function Estimator({ onAskUncle }: { onAskUncle: (q?: string) => 
 
         {step === 1 && (
           <>
-            <h1 className="text-xl font-bold">Her highest education</h1>
+            <h1 className="font-display text-2xl font-extrabold leading-tight">Her highest education</h1>
             <p className="text-sm text-stone-600 mt-1">Many families today recognise what she has achieved.</p>
             <div className="mt-4 space-y-2">
               {EDUCATION_OPTIONS.map((o) => (
@@ -131,7 +165,7 @@ export default function Estimator({ onAskUncle }: { onAskUncle: (q?: string) => 
 
         {step === 2 && (
           <>
-            <h1 className="text-xl font-bold">What does she do?</h1>
+            <h1 className="font-display text-2xl font-extrabold leading-tight">What does she do?</h1>
             <div className="mt-4 space-y-2">
               {WORK_OPTIONS.map((o) => (
                 <Choice key={o.value} selected={answers.work === o.value} onClick={() => set("work", o.value, true)} label={o.label} hint={o.hint} />
@@ -142,7 +176,7 @@ export default function Estimator({ onAskUncle }: { onAskUncle: (q?: string) => 
 
         {step === 3 && (
           <>
-            <h1 className="text-xl font-bold">About her family</h1>
+            <h1 className="font-display text-2xl font-extrabold leading-tight">About her family</h1>
             <p className="text-sm text-stone-600 mt-1">Both questions are optional.</p>
             <h2 className="mt-4 font-semibold text-sm text-stone-700">Her family's standing</h2>
             <div className="mt-2 space-y-2">
@@ -162,7 +196,7 @@ export default function Estimator({ onAskUncle }: { onAskUncle: (q?: string) => 
 
         {step === 4 && (
           <>
-            <h1 className="text-xl font-bold">Traditional extras</h1>
+            <h1 className="font-display text-2xl font-extrabold leading-tight">Traditional extras</h1>
             <p className="text-sm text-stone-600 mt-1">Only include what your families observe.</p>
             <div className="mt-4 space-y-2">
               <Choice
@@ -183,7 +217,7 @@ export default function Estimator({ onAskUncle }: { onAskUncle: (q?: string) => 
 
         {step === 5 && (
           <>
-            <h1 className="text-xl font-bold">Value per cow</h1>
+            <h1 className="font-display text-2xl font-extrabold leading-tight">Value per cow</h1>
             <p className="text-sm text-stone-600 mt-1">
               Families agree a cash value for each cow. There is no fixed rate, so ask what the bride's family uses.
               You can change this later.
@@ -199,7 +233,7 @@ export default function Estimator({ onAskUncle }: { onAskUncle: (q?: string) => 
             <ArrowLeft className="w-5 h-5" /> Back
           </Button>
         )}
-        <Button onClick={next} disabled={!canContinue} className="flex-[2]">
+        <Button onClick={next} disabled={!canContinue} variant={step === STEPS.length - 1 ? "sun" : "primary"} className="flex-[2]">
           {step === STEPS.length - 1 ? (
             <>
               <Check className="w-5 h-5" /> See my estimate
@@ -219,25 +253,31 @@ export default function Estimator({ onAskUncle }: { onAskUncle: (q?: string) => 
 function CowValuePicker({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   const prices = usePrices();
   const market = clampCowValue(prices.cowPerHead);
+  const shown = useCountUp(value, 350);
+  const pct = ((Math.min(value, 20000) - 1000) / 19000) * 100;
   return (
     <div className="mt-4">
       <button
         onClick={() => onChange(market)}
-        className={`w-full mb-4 flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left ${
-          value === market ? "border-forest-700 bg-forest-50" : "border-ochre-200 bg-ochre-50"
+        className={`press w-full mb-5 flex items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left ${
+          value === market ? "border-forest-700 bg-forest-50" : "border-sun-400/60 bg-sun-300/15"
         }`}
       >
-        <TrendingUp className="w-5 h-5 text-forest-700 shrink-0" />
+        <span className="grid place-items-center w-10 h-10 rounded-xl bg-white shadow-soft shrink-0">
+          <TrendingUp className="w-5 h-5 text-forest-700" />
+        </span>
         <span className="flex-1 text-sm">
           <span className="font-semibold">Market price today: {rand(prices.cowPerHead)} a cow</span>
           <span className="block text-xs text-stone-500">
             Average asking price, {prices.source}, {niceDate(prices.asOf)}
           </span>
         </span>
-        <span className="text-xs font-semibold text-forest-700">{value === market ? "Using" : "Use"}</span>
+        <span className={`text-xs font-bold rounded-full px-2.5 py-1 ${value === market ? "bg-forest-700 text-white" : "bg-white text-forest-800"}`}>
+          {value === market ? "Using" : "Use"}
+        </span>
       </button>
       <div className="text-center">
-        <div className="text-3xl font-extrabold text-forest-800">{rand(value)}</div>
+        <div className="font-display text-4xl font-extrabold text-forest-900 tabular-nums">{rand(shown)}</div>
         <div className="text-xs text-stone-500">per cow</div>
       </div>
       <input
@@ -247,16 +287,17 @@ function CowValuePicker({ value, onChange }: { value: number; onChange: (v: numb
         step={500}
         value={Math.min(value, 20000)}
         onChange={(e) => onChange(clampCowValue(Number(e.target.value)))}
-        className="w-full mt-4 accent-forest-700 h-8"
+        className="range w-full mt-5"
+        style={{ ["--p" as string]: `${pct}%` }}
         aria-label="Value per cow in rand"
       />
-      <div className="mt-2 flex flex-wrap gap-2 justify-center">
+      <div className="mt-4 flex flex-wrap gap-2 justify-center">
         {COW_VALUE_PRESETS.map((p) => (
           <button
             key={p}
             onClick={() => onChange(p)}
-            className={`px-3 py-1.5 rounded-full text-sm border ${
-              p === value ? "bg-forest-700 text-white border-forest-700" : "bg-white border-stone-300 text-stone-700"
+            className={`press px-3.5 py-1.5 rounded-full text-sm font-semibold ${
+              p === value ? "bg-forest-800 text-white shadow-soft" : "bg-sand text-stone-700 hover:bg-forest-50"
             }`}
           >
             {rand(p)}
@@ -312,11 +353,14 @@ function Results({
   };
 
   const shown = Math.min(e.cows, 30);
+  const cowsShown = useCountUp(e.cows, 800);
+  const lowShown = useCountUp(e.low, 900);
+  const highShown = useCountUp(e.high, 900);
 
   return (
     <div className="space-y-4">
       {fromLink && (
-        <Card className="bg-ochre-50 border-ochre-200 !p-4">
+        <Card className="!bg-sun-300/20 ring-sun-400/40 !p-4 motion-safe:animate-pop">
           <p className="text-[15px]">
             <strong>Someone shared this estimate with you.</strong> Change the answers to make it your own.
           </p>
@@ -325,41 +369,51 @@ function Results({
           </Button>
         </Card>
       )}
-      <Card className="text-center bg-gradient-to-b from-white to-forest-50">
-        <p className="text-sm font-semibold text-forest-700 uppercase tracking-wide">{fromLink ? "Shared estimate" : "Your starting estimate"}</p>
-        <div className="mt-2 text-5xl font-extrabold text-forest-800">
-          {e.cows} <span className="text-2xl font-bold">cattle</span>
+      <section className="relative overflow-hidden rounded-[32px] bg-forest-950 text-white text-center px-5 pt-6 pb-5 shadow-lift">
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-80 h-64 rounded-full bg-sun-500/25 blur-3xl motion-safe:animate-blob" />
+          <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "radial-gradient(#fff 1px, transparent 1px)", backgroundSize: "18px 18px" }} />
         </div>
-        <div className="mt-1 text-stone-600">
-          Expect talks between <strong>{e.lowCows}</strong> and <strong>{e.highCows}</strong>
-        </div>
-        <div className="mt-3 flex flex-wrap justify-center gap-0.5 text-xl leading-none" aria-hidden="true">
-          {Array.from({ length: shown }).map((_, i) => (
-            <span key={i}>🐄</span>
-          ))}
-        </div>
-        <div className="mt-4 rounded-xl bg-white border border-stone-200 p-4">
-          <div className="text-sm text-stone-500">In rand at {rand(e.cowValue)} a cow</div>
-          <div className="text-2xl sm:text-3xl font-extrabold mt-1">
-            {rand(e.low)} – {rand(e.high)}
+        <div className="relative">
+          <p className="text-xs font-bold text-sun-300 uppercase tracking-[0.18em]">{fromLink ? "Shared estimate" : "Your starting estimate"}</p>
+          <div className="mt-2 font-display font-extrabold text-[84px] leading-none tabular-nums text-gradient motion-safe:animate-pop">{cowsShown}</div>
+          <div className="font-display text-xl font-bold -mt-1">cattle</div>
+          <div className="mt-2 text-white/75 text-sm">
+            Expect talks between <strong className="text-white">{e.lowCows}</strong> and <strong className="text-white">{e.highCows}</strong>
           </div>
-          <div className="text-sm text-stone-500 mt-1">Middle of the range: {rand(e.mid)}</div>
+          <div className="mt-4 flex flex-wrap justify-center gap-1 text-[22px] leading-none" aria-hidden="true">
+            {Array.from({ length: shown }).map((_, i) => (
+              <span key={`${e.cows}-${i}`} className="motion-safe:animate-pop" style={{ animationDelay: `${200 + i * 55}ms` }}>
+                🐄
+              </span>
+            ))}
+          </div>
+          <div className="mt-5 rounded-[22px] bg-white/[0.08] ring-1 ring-white/15 backdrop-blur p-4">
+            <div className="text-xs text-white/60">In rand at {rand(e.cowValue)} a cow</div>
+            <div className="font-display text-[28px] sm:text-4xl font-extrabold mt-1 tabular-nums">
+              {rand(lowShown)} – {rand(highShown)}
+            </div>
+            <div className="text-xs text-white/60 mt-1">Middle of the range: {rand(e.mid)}</div>
+          </div>
         </div>
-      </Card>
+        <Mascot className="absolute -right-6 -bottom-6 w-28 opacity-90 rotate-6 hidden min-[380px]:block" />
+      </section>
 
       <Card>
-        <h2 className="font-bold">Change the value per cow</h2>
+        <h2 className="font-display font-extrabold text-lg">Change the value per cow</h2>
         <CowValuePicker value={answers.cowValue} onChange={(v) => setAnswers((a) => ({ ...a, cowValue: v }))} />
       </Card>
 
-      <MarketCard cows={e.cows} total={marketTotal} />
+      <Reveal>
+        <MarketCard cows={e.cows} total={marketTotal} />
+      </Reveal>
 
       <div className="grid grid-cols-2 gap-3">
         <a
           href={whatsappLink(shareMsg)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold text-[15px] bg-[#25D366] text-white"
+          className="press inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3.5 font-bold text-[15px] bg-[#25D366] text-white shadow-[0_8px_20px_-8px_rgba(37,211,102,.8)]"
         >
           <WhatsAppIcon /> WhatsApp
         </a>
@@ -371,8 +425,9 @@ function Results({
         </button>
       </div>
 
+      <Reveal>
       <Card>
-        <h2 className="font-bold">How we got there</h2>
+        <h2 className="font-display font-extrabold text-lg">How we got there</h2>
         <ul className="mt-3 divide-y divide-stone-100">
           {e.factors.map((f) => (
             <li key={f.label} className="flex justify-between py-2 text-[15px]">
@@ -391,10 +446,11 @@ function Results({
           The range allows one cow less and two more, because talks rarely land exactly on a first number.
         </p>
       </Card>
+      </Reveal>
 
       {culture && (
-        <Card className="bg-ochre-50 border-ochre-100">
-          <h2 className="font-bold">{culture.id === "mixed" ? "For your families" : `For a ${culture.name} family`}</h2>
+        <Card className="!bg-gradient-to-br from-ochre-50 to-sand">
+          <h2 className="font-display font-extrabold text-lg">{culture.id === "mixed" ? "For your families" : `For a ${culture.name} family`}</h2>
           <p className="text-sm text-stone-700 mt-1">
             {culture.id === "mixed"
               ? "When families come from different cultures, agree early whose customs will guide the talks. Usually it is the bride's family's."
@@ -403,8 +459,9 @@ function Results({
         </Card>
       )}
 
+      <Reveal>
       <Card>
-        <h2 className="font-bold">Before the day</h2>
+        <h2 className="font-display font-extrabold text-lg">Before the day</h2>
         <ul className="mt-2 space-y-2">
           {TIPS.map((t) => (
             <li key={t} className="flex gap-2 text-[15px]">
@@ -414,9 +471,11 @@ function Results({
           ))}
         </ul>
       </Card>
+      </Reveal>
 
+      <Reveal>
       <Card>
-        <h2 className="font-bold">Also budget for</h2>
+        <h2 className="font-display font-extrabold text-lg">Also budget for</h2>
         <ul className="mt-2 space-y-2">
           {BUDGET_EXTRAS.map((b) => (
             <li key={b.item} className="text-[15px]">
@@ -426,6 +485,7 @@ function Results({
           ))}
         </ul>
       </Card>
+      </Reveal>
 
       <Button
         onClick={() =>
@@ -463,7 +523,9 @@ function MarketCard({ cows, total }: { cows: number; total: number }) {
     <Card>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-bold">Live cattle prices</h2>
+          <h2 className="font-display font-extrabold text-lg flex items-center gap-2">
+            Live cattle prices <LiveDot live={prices.live} />
+          </h2>
           <p className="text-xs text-stone-500 mt-0.5">
             Average asking prices on Digikraal listings, {niceDate(prices.asOf)}
             {!prices.live && " (last checked)"}
