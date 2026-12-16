@@ -65,31 +65,31 @@ export type Stat = { figure: string; label: string; source: Source; note?: strin
 
 export const STATS: Stat[] = [
   {
+    figure: "35 and 29",
+    label: "median age of grooms and brides at a customary marriage in 2024",
+    note: "At civil marriages it was 39 and 35.",
+    source: { name: "Stats SA, Marriages and Divorces 2024 (Mar 2026)", url: "https://www.statssa.gov.za/publications/P0307/P03072024.pdf" },
+  },
+  {
     figure: "2 634",
     label: "customary marriages registered in 2024, down 25.5% from 3 537 in 2023",
     note: "Many customary marriages are never registered, so the real number is higher.",
-    source: { name: "Stats SA via The Citizen, Mar 2026", url: "https://citizen.co.za/news/south-africa/fewer-south-africans-choosing-customary-marriage-here-are-the-provinces-with-the-most-decline" },
+    source: { name: "Stats SA, Marriages and Divorces 2024 (Mar 2026)", url: "https://www.statssa.gov.za/publications/P0307/P03072024.pdf" },
   },
   {
-    figure: "38 and 34",
-    label: "median age of grooms and brides at civil marriage in 2023, up from 35 and 31 in 2014",
-    source: { name: "Stats SA, Marriages and Divorces 2023", url: "https://www.statssa.gov.za/?p=18313" },
+    figure: "28.5%",
+    label: "fewer marriages and unions in 2024 (102 373) than in 2015 (143 279)",
+    source: { name: "Stats SA, Marriages and Divorces 2024 (Mar 2026)", url: "https://www.statssa.gov.za/?p=19344" },
   },
   {
-    figure: "34%",
-    label: "fewer civil marriages in 2023 (99 289) than in 2014 (150 852)",
-    source: { name: "Stats SA, Marriages and Divorces 2023", url: "https://www.statssa.gov.za/?p=18313" },
+    figure: "+8.9%",
+    label: "more divorces in 2024 (24 202) than in 2023, and wives filed 57% of them",
+    source: { name: "Stats SA, Marriages and Divorces 2024 (Mar 2026)", url: "https://www.statssa.gov.za/?p=19344" },
   },
   {
     figure: "14%",
     label: "of people who had paid lobola said they took out a loan. 39% saved up, 34% had the money and 8% got help from parents",
-    note: "An informal online survey of over 1 000 people, so treat it as a rough picture.",
-    source: { name: "Genius Level lobola survey (2017)", url: "https://www.geniuslevels.com/2022/07/2017-south-african-lobola-survey-results-must-see-geniuslevel-moneymonday/" },
-  },
-  {
-    figure: "R40k vs R31k",
-    label: "what women and men in that survey felt was a fair lobola, on average",
-    note: "Same informal survey.",
+    note: "The newest survey we could find on how people pay lobola is from 2017, and it was an informal online poll, so treat it as a rough picture.",
     source: { name: "Genius Level lobola survey (2017)", url: "https://www.geniuslevels.com/2022/07/2017-south-african-lobola-survey-results-must-see-geniuslevel-moneymonday/" },
   },
 ];

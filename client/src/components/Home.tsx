@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Calculator, ChevronRight, MessageCircle, Sparkles, TrendingUp } from "lucide-react";
+import { ArrowRight, Calculator, ChevronRight, MessageCircle, ArrowUpRight, TrendingUp } from "lucide-react";
 import { Button, Card, LiveDot, Mascot, Reveal } from "./ui";
 import { CULTURES, SUGGESTED_QUESTIONS } from "../lib/content";
 import { STATS } from "../lib/guide";
@@ -7,10 +7,10 @@ import { niceDate, usePrices } from "../lib/prices";
 import { rand } from "../lib/calc";
 
 const EXPLORE = [
-  { id: "fair", emoji: "⚖️", title: "Asking too much?", text: "Signs lobola is being inflated, and how to raise it kindly.", tint: "from-rose-50 to-white" },
-  { id: "other-ways", emoji: "💍", title: "Other ways to pay", text: "Instalments, the groom paying for the wedding, and more.", tint: "from-sky-50 to-white" },
-  { id: "stories", emoji: "😂", title: "True stories", text: "Funny and disastrous negotiations that made the news.", tint: "from-amber-50 to-white" },
-  { id: "world", emoji: "🌍", title: "Around the world", text: "Bride price, dowry and mahr: who pays whom.", tint: "from-emerald-50 to-white" },
+  { id: "fair", emoji: "⚖️", title: "Asking too much?", text: "Spot inflated lobola and raise it kindly.", bg: "from-rose-500 to-orange-400" },
+  { id: "other-ways", emoji: "💍", title: "Other ways to pay", text: "Instalments, the wedding instead, and more.", bg: "from-sky-500 to-indigo-500" },
+  { id: "stories", emoji: "😂", title: "True stories", text: "Funny and disastrous days at the gate.", bg: "from-amber-400 to-orange-500" },
+  { id: "world", emoji: "🌍", title: "Around the world", text: "Bride price, dowry and mahr.", bg: "from-emerald-500 to-teal-600" },
 ];
 
 const MOOS = ["Sawubona!", "Molweni!", "Dumelang!", "Avuxeni!", "He's heavy, hey!", "Moo-lweni!", "Let's work it out!"];
@@ -73,20 +73,16 @@ export default function Home({
 
         <div className="relative px-5 pt-6 pb-14 sm:px-10 sm:pt-10 sm:grid sm:grid-cols-[1.1fr_1fr] sm:items-center sm:gap-6">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 ring-1 ring-white/15 px-3 py-1 text-xs font-semibold text-sun-300">
-              <Sparkles className="w-3.5 h-3.5" /> Free lobola calculator for South Africa
-            </p>
-            <h1 className="mt-4 font-display font-extrabold text-[42px] leading-[0.98] sm:text-6xl">
-              How many <span className="relative whitespace-nowrap text-gradient">cows?
+            <h1 className="font-display font-extrabold text-[46px] leading-[0.95] sm:text-6xl">
+              Paying too many{" "}
+              <span className="relative whitespace-nowrap text-gradient">
+                cows?
                 <svg viewBox="0 0 120 12" className="absolute left-0 -bottom-2 w-full h-3" aria-hidden="true" preserveAspectRatio="none">
                   <path d="M2 8 C30 2, 70 2, 118 7" fill="none" stroke="#f6c21a" strokeWidth="4" strokeLinecap="round" />
                 </svg>
               </span>
-              <br />Let's work it out.
             </h1>
-            <p className="mt-4 text-white/80 text-[15px] leading-relaxed max-w-sm">
-              A fair starting number in cattle and rand, with today's real cow prices. Takes about a minute.
-            </p>
+            <p className="mt-4 text-white/75 text-[15px]">Find a fair number in a minute.</p>
           </div>
 
           <button
@@ -177,6 +173,7 @@ export default function Home({
             >
               <span className="block font-display font-extrabold text-3xl text-forest-900">{s.figure}</span>
               <span className="block text-[13px] text-stone-600 mt-1 leading-snug line-clamp-3">{s.label}</span>
+              <span className="mt-2 inline-block rounded-full bg-forest-50 px-2 py-0.5 text-[10px] font-semibold text-forest-700">{s.source.name.replace(/ \(.*\)$/, "")}</span>
             </button>
           ))}
         </div>
@@ -213,13 +210,20 @@ export default function Home({
             <Reveal key={x.id} delay={i * 70}>
               <button
                 onClick={() => onOpenLearn(x.id)}
-                className={`press lift h-full w-full text-left rounded-[24px] bg-gradient-to-b ${x.tint} ring-1 ring-forest-950/5 p-4 shadow-soft`}
+                className={`group press lift relative h-full min-h-[156px] w-full overflow-hidden text-left rounded-[26px] bg-gradient-to-br ${x.bg} p-4 text-white shadow-soft`}
               >
-                <span className="grid place-items-center w-11 h-11 rounded-2xl bg-white shadow-soft text-2xl" aria-hidden="true">
+                <span className="pointer-events-none absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/15" aria-hidden="true" />
+                <span
+                  className="pointer-events-none absolute -right-2 -bottom-3 text-[64px] leading-none rotate-12 drop-shadow-lg transition-transform duration-300 group-hover:scale-110 group-hover:rotate-0"
+                  aria-hidden="true"
+                >
                   {x.emoji}
                 </span>
-                <h3 className="mt-3 font-display font-bold text-[16px] leading-snug">{x.title}</h3>
-                <p className="text-xs text-stone-600 mt-1 leading-snug">{x.text}</p>
+                <span className="relative grid place-items-center w-8 h-8 rounded-full bg-white/25 backdrop-blur-sm" aria-hidden="true">
+                  <ArrowUpRight className="w-4 h-4" />
+                </span>
+                <h3 className="relative mt-3 font-display font-extrabold text-[18px] leading-tight drop-shadow-sm pr-6">{x.title}</h3>
+                <p className="relative text-[12px] text-white/90 mt-1 leading-snug pr-8">{x.text}</p>
               </button>
             </Reveal>
           ))}
