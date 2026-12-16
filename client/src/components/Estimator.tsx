@@ -42,7 +42,10 @@ export default function Estimator({ onAskUncle }: { onAskUncle: (q?: string) => 
 
   useEffect(() => {
     // Tidy the address bar once a shared estimate has been opened.
-    if (shared) history.replaceState(null, "", "#estimate");
+    if (shared) {
+      history.replaceState(null, "", "#estimate");
+      window.scrollTo({ top: 0 });
+    }
   }, [shared]);
 
   useEffect(() => {
@@ -462,7 +465,7 @@ function MarketCard({ cows, total }: { cows: number; total: number }) {
         <div>
           <h2 className="font-bold">Live cattle prices</h2>
           <p className="text-xs text-stone-500 mt-0.5">
-            Average asking prices on {prices.source}, {niceDate(prices.asOf)}
+            Average asking prices on Digikraal listings, {niceDate(prices.asOf)}
             {!prices.live && " (last checked)"}
           </p>
         </div>

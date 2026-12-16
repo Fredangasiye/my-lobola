@@ -64,24 +64,6 @@ export default function Home({ onAskUncle, onOpenLearn }: { onAskUncle: (q?: str
         <p className="mt-4 text-xs text-white/70">Free. No sign-up. Takes about a minute.</p>
       </section>
 
-      <div className="grid sm:grid-cols-3 gap-3">
-        {[
-          { Icon: Calculator, title: "Estimate", text: "Answer a few questions and see a cattle count and rand range to start from.", page: "estimate" as const },
-          { Icon: MessageCircle, title: "Ask Uncle", text: "A patient, respectful guide for your lobola questions, any time.", page: "uncle" as const },
-          { Icon: BookOpen, title: "Learn", text: "The steps, from the letter to the celebration, and what to budget for.", page: "learn" as const },
-        ].map(({ Icon, title, text, page }) => (
-          <button
-            key={title}
-            onClick={() => go(page)}
-            className="text-left bg-white rounded-2xl border border-stone-200/80 p-4 shadow-sm hover:border-forest-700/40 transition"
-          >
-            <Icon className="w-6 h-6 text-forest-700" />
-            <h2 className="mt-2 font-bold">{title}</h2>
-            <p className="text-sm text-stone-600 mt-1">{text}</p>
-          </button>
-        ))}
-      </div>
-
       <button
         onClick={() => go("estimate")}
         className="w-full text-left flex items-center gap-4 rounded-2xl bg-ochre-50 border border-ochre-200 p-4 shadow-sm"
@@ -112,6 +94,24 @@ export default function Home({ onAskUncle, onOpenLearn }: { onAskUncle: (q?: str
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="grid sm:grid-cols-3 gap-3">
+        {[
+          { Icon: Calculator, title: "Estimate", text: "Answer a few questions and see a cattle count and rand range to start from.", page: "estimate" as const },
+          { Icon: MessageCircle, title: "Ask Uncle", text: "A patient, respectful guide for your lobola questions, any time.", page: "uncle" as const },
+          { Icon: BookOpen, title: "Learn", text: "The steps, from the letter to the celebration, and what to budget for.", page: "learn" as const },
+        ].map(({ Icon, title, text, page }) => (
+          <button
+            key={title}
+            onClick={() => go(page)}
+            className="text-left bg-white rounded-2xl border border-stone-200/80 p-4 shadow-sm hover:border-forest-700/40 transition"
+          >
+            <Icon className="w-6 h-6 text-forest-700" />
+            <h2 className="mt-2 font-bold">{title}</h2>
+            <p className="text-sm text-stone-600 mt-1">{text}</p>
+          </button>
+        ))}
       </div>
 
       <Card>
