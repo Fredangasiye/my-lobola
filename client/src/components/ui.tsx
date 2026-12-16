@@ -81,7 +81,7 @@ export function useCountUp(target: number, ms = 900) {
     const a = from.current;
     let raf = 0;
     const tick = (t: number) => {
-      const k = Math.min(1, (t - start) / ms);
+      const k = Math.min(1, Math.max(0, (t - start) / ms));
       const eased = 1 - Math.pow(1 - k, 3);
       setValue(Math.round(a + (target - a) * eased));
       if (k < 1) raf = requestAnimationFrame(tick);
