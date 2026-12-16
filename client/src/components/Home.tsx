@@ -71,7 +71,7 @@ export default function Home({
           />
         </div>
 
-        <div className="relative px-5 pt-6 pb-10 sm:px-10 sm:pt-10 sm:grid sm:grid-cols-[1.1fr_1fr] sm:items-center sm:gap-6">
+        <div className="relative px-5 pt-6 pb-14 sm:px-10 sm:pt-10 sm:grid sm:grid-cols-[1.1fr_1fr] sm:items-center sm:gap-6">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 ring-1 ring-white/15 px-3 py-1 text-xs font-semibold text-sun-300">
               <Sparkles className="w-3.5 h-3.5" /> Free lobola calculator for South Africa
@@ -93,7 +93,7 @@ export default function Home({
             type="button"
             onClick={tapMascot}
             aria-label="Tap the mascot"
-            className="relative mx-auto mt-4 sm:mt-0 block w-[78%] max-w-[300px] focus:outline-none"
+            className="relative mx-auto mt-4 sm:mt-0 block w-[64%] max-w-[260px] focus:outline-none"
             style={{ transform: `translateY(${shift}px)` }}
           >
             <span className="absolute inset-[10%] rounded-full bg-sun-500/30 blur-2xl" aria-hidden="true" />
@@ -112,7 +112,7 @@ export default function Home({
       </section>
 
       {/* Calculator: the main feature */}
-      <section className="relative -mt-14 z-10">
+      <section className="relative !-mt-12 z-10">
         <div className="rounded-[30px] bg-white shadow-lift ring-1 ring-forest-950/5 p-5">
           <div className="flex items-center justify-between gap-3">
             <div>

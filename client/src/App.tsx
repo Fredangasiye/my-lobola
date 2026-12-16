@@ -43,9 +43,14 @@ export default function App() {
   const [learnSection, setLearnSection] = useState<string | null>(null);
   const [startCulture, setStartCulture] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [linkKey, setLinkKey] = useState(0);
 
   useEffect(() => {
-    const onHash = () => setPage(readHash());
+    const onHash = () => {
+      setPage(readHash());
+      // A shared estimate link opened while the app is already open: remount so it is read.
+      if (window.location.hash.includes("?")) setLinkKey((k) => k + 1);
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -83,7 +88,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-dvh text-stone-800 flex flex-col">
+    <div className="min-h-dvh text-stone-800 flex flex-col overflow-x-clip">
       <header
         className={`sticky top-0 z-40 pt-[env(safe-area-inset-top)] text-white transition-shadow duration-300 bg-forest-950/90 backdrop-blur-xl ${
           scrolled ? "shadow-[0_8px_30px_-12px_rgba(0,0,0,.55)]" : ""
@@ -112,7 +117,7 @@ export default function App() {
         </div>
       </header>
 
-      <main key={page} className="flex-1 mx-auto w-full max-w-3xl px-4 pt-5 pb-36 sm:pb-14 motion-safe:animate-page-in">
+      <main key={`${page}-${linkKey}`} className="flex-1 mx-auto w-full max-w-3xl px-4 pt-5 pb-36 sm:pb-14 motion-safe:animate-page-in">
         {page === "home" && <Home onAskUncle={askUncle} onOpenLearn={openLearn} onStart={startEstimate} />}
         {page === "estimate" && (
           <Estimator onAskUncle={askUncle} startCulture={startCulture} onStartUsed={() => setStartCulture(null)} />
@@ -129,7 +134,7 @@ export default function App() {
         className="sm:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom)+10px)] pointer-events-none"
         aria-label="Main"
       >
-        <div className="pointer-events-auto mx-auto max-w-md grid grid-cols-5 items-end rounded-[26px] bg-forest-950/92 backdrop-blur-xl ring-1 ring-white/10 shadow-[0_18px_40px_-12px_rgba(8,36,26,.7)] px-1.5 py-1.5">
+        <div className="pointer-events-auto mx-auto max-w-md grid grid-cols-5 items-end rounded-[26px] bg-forest-950/90 backdrop-blur-xl ring-1 ring-white/10 shadow-[0_18px_40px_-12px_rgba(8,36,26,.7)] px-1.5 py-1.5">
           {MOBILE_ORDER.map((p) => {
             const { label, Icon } = NAV.find((n) => n.page === p)!;
             const active = page === p;

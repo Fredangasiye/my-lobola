@@ -129,7 +129,7 @@ export default function Estimator({
             style={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
           />
           <span
-            className="absolute -top-[18px] text-2xl transition-[left] duration-500 ease-out"
+            className="absolute -top-[18px] text-2xl -scale-x-100 transition-[left] duration-500 ease-out"
             style={{ left: `calc(${((step + 1) / STEPS.length) * 100}% - 16px)` }}
             aria-hidden="true"
           >
@@ -396,7 +396,7 @@ function Results({
             <div className="text-xs text-white/60 mt-1">Middle of the range: {rand(e.mid)}</div>
           </div>
         </div>
-        <Mascot className="absolute -right-6 -bottom-6 w-28 opacity-90 rotate-6 hidden min-[380px]:block" />
+        <Mascot className="absolute -right-4 top-10 w-[88px] rotate-6 hidden min-[380px]:block drop-shadow-[0_10px_14px_rgba(0,0,0,.4)]" />
       </section>
 
       <Card>
