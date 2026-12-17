@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Calculator, ExternalLink, MessageCircle } from "lucide-react";
 import { go } from "../App";
-import { Button, Card, Reveal } from "./ui";
+import { Button, Card, Reveal, TikTokCard } from "./ui";
 import { BUDGET_EXTRAS, CULTURES, NON_AFRICAN_GUIDANCE, STAGES, TIPS } from "../lib/content";
 import { ALTERNATIVES, COUPLES, FAIR_LOBOLA, LEGAL_NOTE, STATS, STORIES, WORLD, type Source } from "../lib/guide";
 import { niceDate, usePrices } from "../lib/prices";
@@ -344,6 +344,8 @@ export default function Learn({ onAskUncle, section }: { onAskUncle: (q?: string
           <MessageCircle className="w-5 h-5" /> Ask Uncle Wisdom
         </Button>
       </div>
+
+      <TikTokCard />
     </div>
   );
 }

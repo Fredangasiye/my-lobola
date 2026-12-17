@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Calculator, ChevronRight, MessageCircle, ArrowUpRight, TrendingUp } from "lucide-react";
-import { Button, Card, LiveDot, Mascot, Reveal } from "./ui";
+import { Button, Card, LiveDot, Mascot, Reveal, TikTokCard } from "./ui";
 import { CULTURES, SUGGESTED_QUESTIONS } from "../lib/content";
 import { STATS } from "../lib/guide";
 import { niceDate, usePrices } from "../lib/prices";
@@ -270,6 +270,10 @@ export default function Home({
             expectations, and your elders know your family best.
           </p>
         </div>
+      </Reveal>
+
+      <Reveal>
+        <TikTokCard />
       </Reveal>
     </div>
   );

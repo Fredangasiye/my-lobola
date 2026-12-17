@@ -5,7 +5,7 @@ import Home from "./components/Home";
 import Estimator from "./components/Estimator";
 import Uncle from "./components/Uncle";
 import Learn from "./components/Learn";
-import { MascotHead } from "./components/ui";
+import { MascotHead, TIKTOK_URL, TikTokIcon } from "./components/ui";
 import { shareApp } from "./lib/share";
 
 export type Page = "home" | "estimate" | "uncle" | "learn";
@@ -128,6 +128,9 @@ export default function App() {
 
       <footer className="hidden sm:block text-center text-xs text-stone-500 pb-8 px-4">
         My Lobola is a guide to start respectful conversations. Every family decides for itself. A vAIb idea.
+        <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" className="mt-2 flex items-center justify-center gap-1.5 font-semibold text-stone-600 hover:text-forest-700">
+          <TikTokIcon className="w-4 h-4" /> Follow Fred &amp; Rods on TikTok
+        </a>
       </footer>
 
       <nav
